@@ -42,7 +42,11 @@ objective can't be: it covers two splits before this step and three after it.
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
 
-On Kaggle: GPU T4, internet on, and this repo uploaded as a **private** dataset. Copy it to `/kaggle/working` first.
+**Easiest: `eval/kaggle_test.ipynb`.** Upload this repo to Kaggle as a **private** dataset, import the notebook, attach the
+dataset, choose GPU T4 x2 and turn internet on, then Save & Run All. It installs the organisers' versions, tries 20 puzzles,
+then runs and scores the whole mock test. Kaggle may keep it queued for a while (our first run waited over two hours).
+
+Or by hand:
 
 ```
 pip install -r requirements.txt
@@ -66,9 +70,12 @@ If vLLM won't start, `kit/solve_original.py` takes the same arguments. It is slo
 
 ## How voting works
 
-Each puzzle is asked 4 times. If all four answers agree, that's the answer. Otherwise the model is asked 4 more times, up to
-16, until the leading answer can't be caught. The script compares only the model's own answers and never inspects the
-puzzle. It starts no batch that would run past 105 minutes, and it saves after every batch, so a crash keeps the answers so far.
+Every puzzle is asked twice first, so they all have an answer early. Then undecided puzzles are asked twice more at a time, up
+to 16 tries or until time runs out. A puzzle is decided when its first 4 answers all agree, or when the leading answer can't
+be caught. The script compares only the model's own answers and never inspects the puzzle. It aims to start nothing that
+would run past 105 minutes, and it saves after every batch, so a crash keeps the answers so far.
+
+What we measured, and why it works this way: `report/baseline_and_voting.md`.
 
 ## Rules to remember
 

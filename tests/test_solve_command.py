@@ -40,7 +40,7 @@ class Command(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             run, info = self.run_solve(d, FAKE_CRASH_AFTER="1")
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(info["n_answered"], 256)
+        self.assertEqual(info["n_answered"], 150)  # the first of two even batches
         self.assertIn("fake GPU crash", info["error"])
         self.assertIn("base/model.safetensors", info["weight_sha256"])
 

@@ -13,7 +13,7 @@ import solve
 
 
 class FakeSampler:
-    """Stands in for the model: replies come from a script, and each call takes a set number of seconds."""
+    """Stands in for the model: replies come from a script, and each puzzle takes a set number of seconds."""
 
     def __init__(self, script, seconds=1.0):
         self.script, self.seconds, self.now, self.calls = script, seconds, 0.0, []
@@ -22,7 +22,7 @@ class FakeSampler:
         return self.now
 
     def sample(self, questions, n, seed):
-        self.now += self.seconds
+        self.now += self.seconds * len(questions)
         self.calls.append((list(questions), n, seed))
         out = []
         for q in questions:
@@ -49,7 +49,7 @@ class Voting(unittest.TestCase):
     def test_stops_once_the_leader_cannot_be_caught(self):
         s = FakeSampler({"q": ["1", "2", "2", "2"] + ["2"] * 12})
         _, gens = solve.vote_all(rows("q"), s, clock=s.clock, limit=1e9)
-        self.assertEqual(len(gens["id-q"]), 12)  # 11 to 1 with 4 left
+        self.assertEqual(len(gens["id-q"]), 10)  # 9 to 1 with 6 left
 
     def test_formatting_differences_count_as_the_same_vote(self):
         self.assertTrue(solve.is_settled(["1,200", "1200", "**1200**", "1200."], 16))
@@ -76,11 +76,26 @@ class TimeLimit(unittest.TestCase):
         solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=1e9, chunk=2)
         self.assertEqual([q for qs, _, _ in s.calls[:2] for q in qs], list("abcd"))
 
-    def test_no_batch_starts_that_would_overrun_the_limit(self):
-        s = FakeSampler({q: ["1", "2"] * 8 for q in "abcd"}, seconds=100)
-        answers, _ = solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=350, chunk=2)
-        self.assertLessEqual(s.now, 350)
+    def test_first_pass_asks_only_twice_so_everyone_gets_an_answer_early(self):
+        s = FakeSampler({q: ["1", "2"] * 8 for q in "abcd"})
+        solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=1e9, chunk=4)
+        self.assertEqual(s.calls[0][1], 2)
+
+    def test_last_batch_shrinks_to_use_the_time_left_without_overrunning(self):
+        s = FakeSampler({q: ["1", "2"] * 8 for q in "abcd"}, seconds=50)
+        answers, _ = solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=350, chunk=2, min_batch=1)
+        self.assertEqual(s.now, 350)
         self.assertEqual(set(answers), {f"id-{q}" for q in "abcd"})
+
+    def test_stops_rather_than_run_a_batch_too_small_to_be_worth_it(self):
+        s = FakeSampler({q: ["1", "2"] * 8 for q in "abcd"}, seconds=50)
+        solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=350, chunk=2, min_batch=2)
+        self.assertEqual(s.now, 300)
+
+    def test_batches_are_even_so_a_tiny_one_cannot_distort_the_time_estimate(self):
+        s = FakeSampler({q: ["1"] * 16 for q in "abcde"})
+        solve.vote_all(rows(*"abcde"), s, clock=s.clock, limit=1e9, chunk=4)
+        self.assertEqual([len(qs) for qs, _, _ in s.calls[:2]], [3, 2])
 
 
 class Outputs(unittest.TestCase):

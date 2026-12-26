@@ -5,8 +5,9 @@
 weights/base/ holds the model; weights/adapter/ (optional) holds a LoRA adapter.
 Writes predictions.csv, generations.jsonl and run_info.json to the output folder.
 
-Voting: ask 4 times and stop if all four answers agree. Otherwise ask 4 more at a time, up to 16, and
-stop once the leading answer can't be caught. The puzzle text is only ever passed to the model.
+Voting: ask twice about every puzzle, then twice more at a time where needed, up to 16 or until time runs
+out. A puzzle is done when its first 4 answers all agree or the leading answer can't be caught. The puzzle
+text is only ever passed to the model.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import csv
 import glob
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -23,11 +25,13 @@ import time
 import traceback
 from collections import Counter
 
-ROUND = 4                    # answers asked for per puzzle in each round
+ROUND = 2                    # answers asked for per puzzle in each round
+AGREE = 4                    # this many matching answers, with none different, settle a puzzle
 MAX_SAMPLES = 16             # most answers for one puzzle
 MAX_NEW_TOKENS = 1024        # competition limit for each answer
 TIME_LIMIT_S = 105 * 60      # no new batch may run past this (the competition limit is 120 minutes)
-CHUNK = 256                  # puzzles per batch; the clock is checked between batches
+CHUNK = 256                  # most puzzles per batch; the clock is checked between batches
+MIN_BATCH = 32               # don't start a batch smaller than this just to fill the last minutes
 CONTEXT = 8192               # longest puzzle + answer, in tokens
 SEED = 2027
 SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3's advice for non-thinking mode
@@ -75,28 +79,34 @@ def pick_answer(answers):
 
 def is_settled(answers, max_samples=MAX_SAMPLES):
     ranked = [n for _, n in count_votes(answers).most_common(2)] + [0, 0]
-    if ranked[0] == len(answers) >= ROUND:
+    if ranked[0] == len(answers) >= AGREE:
         return True
     return ranked[0] - ranked[1] > max_samples - len(answers)
 
 
-def vote_all(rows, sampler, clock=time.time, limit=TIME_LIMIT_S, chunk=CHUNK, save=None):
+def vote_all(rows, sampler, clock=time.time, limit=TIME_LIMIT_S, chunk=CHUNK, min_batch=MIN_BATCH, save=None):
     """Returns ({id: answer}, {id: [(text, n_tokens), ...]}). `limit` is a time on `clock`."""
-    gens, answers, slowest = {}, {}, 0.0
-    for done in range(0, MAX_SAMPLES, ROUND):
+    gens, answers, slowest = {}, {}, 0.0  # slowest = seconds per puzzle in the slowest batch so far
+    for asked in range(0, MAX_SAMPLES, ROUND):
+        number = asked // ROUND + 1
         todo = [r for r in rows if not is_settled([extract_answer(t) for t, _ in gens.get(r["id"], [])])]
-        for start in range(0, len(todo), chunk):
-            batch, began = todo[start:start + chunk], clock()
-            if began + slowest * len(batch) > limit:
-                print(f"TIME LIMIT: stopping in round {done // ROUND + 1}; {len(answers)}/{len(rows)} puzzles answered", flush=True)
+        size = math.ceil(len(todo) / max(1, math.ceil(len(todo) / chunk)))  # even batches, no tiny last one
+        done = 0
+        while done < len(todo):
+            batch, began = todo[done:done + size], clock()
+            fits = int((limit - began) / slowest) if slowest else len(batch)
+            if fits < min(min_batch, len(batch)):
+                print(f"TIME LIMIT: stopping in round {number}; {len(answers)}/{len(rows)} puzzles answered", flush=True)
                 return answers, gens
-            for r, replies in zip(batch, sampler.sample([r["question"] for r in batch], ROUND, SEED + done)):
+            batch = batch[:fits]
+            for r, replies in zip(batch, sampler.sample([r["question"] for r in batch], ROUND, SEED + asked)):
                 gens.setdefault(r["id"], []).extend(replies)
                 answers[r["id"]] = pick_answer([extract_answer(t) for t, _ in gens[r["id"]]])
+            done += len(batch)
             slowest = max(slowest, (clock() - began) / len(batch))
             if save:
                 save(answers, gens)
-            print(f"round {done // ROUND + 1}: {start + len(batch)}/{len(todo)} puzzles, {clock() - began:.0f}s", flush=True)
+            print(f"round {number}: {done}/{len(todo)} puzzles, {clock() - began:.0f}s", flush=True)
     return answers, gens
 
 
@@ -238,7 +248,7 @@ def main():
     info.update(n_puzzles=len(rows), n_answered=sum(map(bool, answers.values())),
                 mean_generated_tokens=round(tokens / max(1, len(rows)), 1),
                 mean_samples=round(sum(map(len, gens.values())) / max(1, len(rows)), 2),
-                settings={"round": ROUND, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING},
+                settings={"round": ROUND, "agree": AGREE, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING},
                 gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], python=platform.python_version(),
                 torch=torch.__version__, transformers=transformers.__version__, vllm=vllm.__version__,
                 wall_seconds=round(time.time() - started, 1))
