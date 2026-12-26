@@ -1,0 +1,11 @@
+__pycache__/
+data/kit/
+weights/
+runs/
+out*/
+*.safetensors
+*.bin
+*.zip
+.ipynb_checkpoints/
+.env
+kaggle.json
