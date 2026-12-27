@@ -1,7 +1,7 @@
 r"""The organisers' training script (kit/train_sft.py, same arguments) with a fixed random seed, so a run can be repeated.
 
   python train/train_lora.py --model weights/base --train data/train/train_own.jsonl --out runs/own --n 99999 --epochs 2 --lr 1e-4 \
-         --micro-bs 4 --grad-accum 4     # the default batch of 8 may not fit a T4 with our longest examples
+         --micro-bs 2 --grad-accum 8     # still 16 examples per step; 8 or 4 at a time may not fit a T4 with our longest ones
 """
 import os
 import runpy
