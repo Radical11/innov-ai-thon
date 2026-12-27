@@ -153,6 +153,17 @@ class Weights(unittest.TestCase):
         self.assertEqual([solve.lora_rank_limit(r) for r in (4, 16, 24, 64)], [8, 16, 32, 64])
 
 
+class UnreadableVotes(unittest.TestCase):
+    def test_leftover_math_symbols_never_outvote_an_answer(self):
+        # the model often ends "Final Answer:", "$$", "\\boxed{8}", and the answer line then reads "$$"
+        self.assertEqual(solve.pick_answer(["$$", "$$", "$$", "8"]), "8")
+        self.assertEqual(solve.pick_answer(["\\[", "\\[", "Ravi"]), "Ravi")
+        self.assertEqual(solve.pick_answer(["$$", "$$"]), "")
+
+    def test_a_sign_can_be_an_answer(self):
+        self.assertEqual(solve.pick_answer(["+", "+", "-"]), "+")
+
+
 class MatchesKit(unittest.TestCase):
     """If these drift, training and inference use different prompts, or our answer differs from the scorer's."""
 

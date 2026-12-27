@@ -40,8 +40,26 @@ tie-breaker is tokens per puzzle.
 |---|---|---|---|---|
 | One try (average of 8) | 0.340 | 0.090 | 0.178 | **0.176** |
 | Vote over 8 tries | 0.430 | 0.160 | 0.260 | **0.261** |
+| Vote over 8 tries, ignoring unreadable votes | 0.430 | 0.160 | 0.305 | **0.278** |
 | Right at least once in 8 | 62% | 31% | 54% | |
 | Tries cut off at 1,024 tokens | 9% | 28% | 24% | |
 
 Harder, one try, by type: coding 0%, scheduling 4%, direction 5%, calendar 6%, series 6%, blood 16%, seating 16%, arithmetic 18%.
 We wrote the harder puzzles ourselves, so the organisers' harder section may be easier or tougher than this.
+
+## Voting rules compared (`eval/try_voting.py`)
+
+Average of 60 random orders of the same 4,800 answers, so the figures differ slightly from the table above. The change is against a
+plain vote over the same number of tries, with a 95% range from resampling the puzzles.
+
+| Rule, up to 8 tries | Objective | Tokens per puzzle | Change |
+|---|---|---|---|
+| Plain vote, before the fix | 0.258 | 3,956 | |
+| **Ignore votes that are only math symbols** | **0.276** | 3,956 | +0.018 (+0.009 to +0.028) |
+| The same, stop when 4 agree (`solve.py` now) | 0.276 | 3,758 | none |
+| The same, stop when 3 agree | 0.275 | 3,611 | none |
+| The same, stop when 2 agree | 0.274 | 3,447 | -0.001 (-0.003 to 0.000) |
+| The same, shorter answers count more | 0.278 | 3,956 | +0.003 (-0.011 to +0.016), within chance |
+
+The last four are compared with the fixed vote. The fix: the model often ends "Final Answer:", then "$$", then a boxed number. The
+answer line then reads "$$", and "$$" was winning votes. It is in `solve.py`. Weighting by length isn't, because the gain is unproven.

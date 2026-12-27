@@ -61,6 +61,8 @@ def extract_answer(text):
 def vote_key(answer):
     """Answers that differ only in formatting count as the same vote: '1,200' = '1200', 'North-East' = 'north east'."""
     s = answer.strip().strip("*`\"'").rstrip(".。,;:! *`\"'").casefold()
+    if not s.strip("$\\[](){}|_ "):  # "$$" or "\\[": the model put its answer in a formula below, so this line holds none
+        return ""
     s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", s)
     return re.sub(r"(?<=[a-z])[\s-]+(?=[a-z])", "", s)
 
