@@ -73,7 +73,8 @@ def good_solutions(row, tries):
     for t in sorted(right, key=lambda t: t["n_tokens"]):
         last = list(solve.ANSWER_RE.finditer(t["text"]))[-1]
         text = t["text"][:last.end()].strip()  # nothing after the answer line
-        if MIN_TOKENS <= t["n_tokens"] < MAX_TOKENS and text not in out and is_right(row, text):
+        copy = same_text(text) in map(same_text, out)  # the same words with other spacing, as check_training_data sees it
+        if MIN_TOKENS <= t["n_tokens"] < MAX_TOKENS and not copy and is_right(row, text):
             out.append(text)
     return out[:KEEP]
 

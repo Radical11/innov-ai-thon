@@ -49,6 +49,12 @@ class ChooseSolutions(unittest.TestCase):
         got = st.good_solutions(row(), tries((good("cut off"), st.MAX_TOKENS), ("ANSWER: 5", 5), (good("b"), 100), (good("b"), 100)))
         self.assertEqual(got, [good("b")])
 
+    def test_copies_that_differ_only_in_spacing_or_capitals_count_once(self):
+        # the first Kaggle run stopped on this: the pair was kept here, then refused by check_training_data
+        same = good("a").replace("Working", "working").replace(".\n", ".  \n\n")
+        got = st.good_solutions(row(), tries((good("a"), 100), (same, 101), (good("b"), 200)))
+        self.assertEqual(got, [good("a"), good("b")])
+
     def test_cuts_text_after_the_answer(self):
         self.assertEqual(st.good_solutions(row(), tries((good("a") + "\n\nHope this helps!", 100))), [good("a")])
 
