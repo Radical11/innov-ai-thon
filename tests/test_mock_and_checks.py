@@ -62,6 +62,9 @@ class CheckTrainingData(unittest.TestCase):
     def test_duplicate_question_is_caught(self):
         self.assertIn("duplicate", self.check(GOOD, dict(GOOD, id="b")))
 
+    def test_second_solution_to_the_same_puzzle_is_fine(self):
+        self.assertEqual(self.check(GOOD, dict(GOOD, solution="Another way.\n" + GOOD["solution"])), "")
+
     def test_solution_ending_in_a_different_answer_is_caught(self):
         self.assertIn("solution", self.check(dict(GOOD, solution="ANSWER: 5")))
 

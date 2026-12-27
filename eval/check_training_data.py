@@ -27,7 +27,7 @@ def same_text(question):
 
 
 def find_problems(rows, mock_rows):
-    problems, seen, mock = [], set(), {same_text(r["question"]) for r in mock_rows}
+    problems, seen, ids, mock = [], set(), {}, {same_text(r["question"]) for r in mock_rows}
     for n, r in enumerate(rows, 1):
         missing = [k for k in FIELDS if r.get(k) in (None, "")]
         if missing:
@@ -38,9 +38,11 @@ def find_problems(rows, mock_rows):
             problems.append(f"line {n}: this puzzle is in our mock test")
         if r["family"] in TEST_ONLY_FAMILIES:
             problems.append(f"line {n}: '{r['family']}' is a test-only puzzle type")
-        if q in seen:
+        copy = (q, same_text(r["solution"]))  # several different solutions to one puzzle (same id) are fine
+        if copy in seen or any(i != r["id"] for i in ids.get(q, ())):
             problems.append(f"line {n}: duplicate question")
-        seen.add(q)
+        seen.add(copy)
+        ids.setdefault(q, []).append(r["id"])
         want = normalize_answer(r["answer"], r["answer_type"])
         if not want:
             problems.append(f"line {n}: answer {r['answer']!r} is not a valid {r['answer_type']}")
