@@ -9,6 +9,10 @@
 3. select: keep its 2 shortest right solutions per puzzle. Two files come out:
    train_own.jsonl    only the model's own solutions
    train_mixed.jsonl  the same, plus the organisers' solution to each of their puzzles where the model had none
+
+Round 2 adds a teacher: `sample` again with Qwen3-8B as --weights-dir and `--unsolved-by` our model's samples, then `select --teacher`.
+A third file comes out:
+   train_taught.jsonl the model's own solutions, plus the teacher's right ones where the model had none
 """
 from __future__ import annotations
 
@@ -36,7 +40,7 @@ KEEP = 2                 # solutions kept per puzzle
 MAX_TOKENS = 768         # shorter than the contest's 1,024: 92% of the untouched model's right answers fit, and we want short ones
 MIN_TOKENS = 40          # less than this shows no working
 GUESSABLE = ("name", "word", "day", "direction")  # few possible answers, so one right try may be luck
-SMALL_COUNTS = ("knights", "conditions")          # the same for these types, whose answers are small numbers
+SMALL_COUNTS = ("knights", "conditions", "aiw", "knight_moves", "water_jugs")  # the same for these types, whose answers are small numbers
 CHUNK = 256
 
 
@@ -93,13 +97,28 @@ def training_files(rows, gens):
     return own, own + extra
 
 
+def add_teacher(rows, own, gens):
+    solved = {r["id"] for r in own}
+    return own + [{**r, "solution": t, "source": f"{r['source']}; solution written by Qwen3-8B"}
+                  for r in rows if r["id"] not in solved for t in good_solutions(r, gens.get(r["id"], []))]
+
+
+def read_samples(paths):
+    gens = {}
+    for path in paths:
+        for g in read_jsonl(path):
+            gens.setdefault(g["id"], []).append(g)
+    return gens
+
+
 def sample(args):
     solve.MAX_NEW_TOKENS = MAX_TOKENS
     shard, shards = map(int, args.shard.split("/"))
-    rows, gens, stop = read_jsonl(args.pool)[shard::shards], {}, time.time() + args.minutes * 60
+    solved, gens, stop = read_samples(args.unsolved_by), {}, time.time() + args.minutes * 60
+    rows = [r for r in read_jsonl(args.pool) if not good_solutions(r, solved.get(r["id"], []))][shard::shards]
     model = solve.VllmSampler(args.weights_dir)
     with open(args.out, "w", encoding="utf-8") as f:
-        for number in range(ROUNDS):
+        for number in range(args.rounds):
             todo, began = still_needed(rows, gens), time.time()
             for i in range(0, len(todo), CHUNK):
                 if time.time() > stop:
@@ -116,10 +135,7 @@ def sample(args):
 
 
 def select(args):
-    rows, gens = read_jsonl(args.pool), {}
-    for path in args.samples:
-        for g in read_jsonl(path):
-            gens.setdefault(g["id"], []).append(g)
+    rows, gens = read_jsonl(args.pool), read_samples(args.samples)
     own, mixed = training_files(rows, gens)
     write_jsonl(os.path.join(args.out, "train_own.jsonl"), own)
     write_jsonl(os.path.join(args.out, "train_mixed.jsonl"), mixed)
@@ -129,6 +145,13 @@ def select(args):
         tried = [is_right(r, t["text"]) for r in rows if r["family"] == family for t in gens.get(r["id"], [])[:ROUND]]
         print(f"  {family:11s} {solved[family]}/{total[family]}   first tries right: {sum(tried) / max(1, len(tried)):.0%}")
     print(f"train_own: {len(own)} rows   train_mixed: {len(mixed)} rows")
+    if args.teacher:
+        asked = read_samples(args.teacher)
+        taught = add_teacher(rows, own, asked)
+        write_jsonl(os.path.join(args.out, "train_taught.jsonl"), taught)
+        tried, helped = (Counter(r["family"] for r in rows if r["id"] in ids) for ids in (set(asked), {r["id"] for r in taught[len(own):]}))
+        print("puzzles only the teacher solved, out of those it tried:", ", ".join(f"{f} {helped[f]}/{n}" for f, n in sorted(tried.items())))
+        print(f"train_taught: {len(taught)} rows")
 
 
 def main():
@@ -142,8 +165,11 @@ def main():
     s.add_argument("--weights-dir", required=True)
     s.add_argument("--shard", default="0/1")
     s.add_argument("--minutes", type=float, default=120)
+    s.add_argument("--rounds", type=int, default=ROUNDS)
+    s.add_argument("--unsolved-by", nargs="+", default=[], help="samples files: skip puzzles they already hold a good solution to")
     c = sub.add_parser("select")
     c.add_argument("--samples", nargs="+", required=True)
+    c.add_argument("--teacher", nargs="+", default=[], help="the teacher's samples files")
     for x in (s, c):
         x.add_argument("--pool", required=True)
     for x in (p, s, c):

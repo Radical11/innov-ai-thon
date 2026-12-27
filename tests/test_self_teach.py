@@ -73,6 +73,22 @@ class ChooseSolutions(unittest.TestCase):
         self.assertEqual([r["solution"] for r in mixed[1:]], ["Official.\nANSWER: 5"])  # never one for our own generator's puzzles
 
 
+class Teacher(unittest.TestCase):
+    def test_fills_in_only_what_the_model_could_not_solve(self):
+        rows = [row("k1"), row("k2"), row("k3")]
+        own, _ = st.training_files(rows, {"k1": tries((good("a"), 100))})
+        taught = st.add_teacher(rows, own, {"k1": tries((good("t"), 90)), "k2": tries((good("u"), 90), (good("wrong", "6"), 80))})
+        self.assertEqual(taught[:1], own)
+        self.assertEqual([(r["id"], r["solution"]) for r in taught[1:]], [("k2", good("u"))])
+        self.assertIn("Qwen3-8B", taught[1]["source"])
+        self.assertIn("Qwen3-1.7B", own[0]["source"])
+
+    def test_small_count_answers_need_more_than_one_lucky_try(self):
+        lucky = tries((good("a", "4"), 100), *[(good(x, "3"), 100) for x in "bcd"])
+        for family in ("knight_moves", "water_jugs", "aiw"):
+            self.assertEqual(st.good_solutions(row(family=family, answer="4"), lucky), [])
+
+
 class AskAgain(unittest.TestCase):
     def test_only_puzzles_without_enough_solutions(self):
         rows = [row("k1"), row("k2")]
@@ -105,6 +121,22 @@ class Commands(unittest.TestCase):
             self.assertEqual(len(st.read_jsonl(f"{d}/train_own.jsonl")), 0)  # the fake model shows no working
             self.assertEqual(len(st.read_jsonl(f"{d}/train_mixed.jsonl")), 6)
             self.assertIn("arith", out)
+
+    def test_teacher_is_asked_only_about_unsolved_puzzles(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(f"{d}/w/base")
+            with open(f"{d}/w/base/config.json", "w") as f:
+                f.write("{}")
+            st.write_jsonl(f"{d}/pool.jsonl", [row("k1"), row("k2"), row("k3")])
+            st.write_jsonl(f"{d}/own.jsonl", [{"id": "k2", "n_tokens": 100, "text": good("a")}])
+            self.run_py("train/self_teach.py", "sample", "--pool", f"{d}/pool.jsonl", "--weights-dir", f"{d}/w", "--out", f"{d}/t.jsonl",
+                        "--unsolved-by", f"{d}/own.jsonl", "--rounds", "2")
+            self.assertEqual(Counter(g["id"] for g in st.read_jsonl(f"{d}/t.jsonl")), {"k1": 2 * st.ROUND, "k3": 2 * st.ROUND})
+            st.write_jsonl(f"{d}/t.jsonl", [{"id": "k1", "n_tokens": 100, "text": good("teacher")}])
+            out = self.run_py("train/self_teach.py", "select", "--pool", f"{d}/pool.jsonl", "--samples", f"{d}/own.jsonl", "--teacher", f"{d}/t.jsonl", "--out", d)
+            self.assertEqual([r["id"] for r in st.read_jsonl(f"{d}/train_own.jsonl")], ["k2"])
+            self.assertEqual([r["id"] for r in st.read_jsonl(f"{d}/train_taught.jsonl")], ["k2", "k1"])
+            self.assertIn("train_taught: 2 rows", out)
 
     def test_quick_test_writes_files_the_scorer_accepts(self):
         with tempfile.TemporaryDirectory() as d:

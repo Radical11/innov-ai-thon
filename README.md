@@ -49,6 +49,20 @@ puzzles, then does the real run (about 5 hours on T4 x2). The steps:
 4. `train/train_lora.py`: the organisers' training script with a fixed seed.
 5. `eval/quick_test.py`: 8 tries on every mock puzzle. Compare the "one try" numbers; votes are noisier.
 
+## Train (round 2): a bigger teacher fills the gaps
+
+**`train/kaggle_round2.ipynb`** on Kaggle, with this repo and round 1's notebook output attached. New compared with round 1:
+
+1. `train/public_puzzles.py`: 2,160 puzzles of 21 more types from two public sets, saved in `data/train/public.jsonl`.
+2. Qwen3-8B (`Qwen/Qwen3-8B-AWQ`, Apache 2.0) tries the puzzles our model has no good solution to, up to 8 times each. Only right
+   solutions are kept, and the model we submit is still Qwen3-1.7B alone.
+3. Two versions are trained: **own** (only our model's solutions) and **taught** (plus the teacher's). Their difference shows what the
+   teacher adds, and round 2's own against round 1's own shows what the public puzzles add.
+
+Puzzle credits: [udgamlabs/logic-puzzles](https://huggingface.co/datasets/udgamlabs/logic-puzzles) and
+[nvidia/Nemotron-RL-ReasoningGym-v1](https://huggingface.co/datasets/nvidia/Nemotron-RL-ReasoningGym-v1), both
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We picked some types and reworded how the answer is asked for.
+
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
 
 **Easiest: `eval/kaggle_test.ipynb`.** Upload this repo to Kaggle as a **private** dataset, import the notebook, attach the
