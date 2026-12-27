@@ -40,6 +40,19 @@ python eval/build_mock_test.py --harder data/mock/harder.jsonl
 The seen and unseen puzzles stay exactly the same, so those two scores can still be compared with older runs. The overall
 objective can't be: it covers two splits before this step and three after it.
 
+## Train (round 1): the model learns from its own correct solutions
+
+**Easiest: `train/kaggle_round1.ipynb`** on Kaggle, set up like the test notebook below. It rehearses the whole chain on 24
+puzzles, then does the real run (about 5 hours on T4 x2). The steps:
+
+1. `train/new_puzzles.py`: 11 puzzle types that aren't in the organisers' data (truth-tellers, rankings, syllogisms and so on).
+   Each puzzle has exactly one right answer, checked by trying every possibility.
+2. `train/self_teach.py pool`: 180 puzzles from each organisers' type and 130 from each new one, saved in `data/train/pool.jsonl`.
+3. `train/self_teach.py sample` and `select`: the untouched model tries each puzzle up to 12 times, and we keep its 2 shortest
+   right solutions. Right answers that look like luck are dropped.
+4. `train/train_lora.py`: the organisers' training script with a fixed seed.
+5. `eval/quick_test.py`: 8 tries on every mock puzzle. Compare the "one try" numbers; votes are noisier.
+
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
 
 **Easiest: `eval/kaggle_test.ipynb`.** Upload this repo to Kaggle as a **private** dataset, import the notebook, attach the
