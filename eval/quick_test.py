@@ -28,7 +28,9 @@ def summary(gens, tries, labels=None):
         by_id.setdefault(g["id"], []).append(g)
     marks = {}  # (split, family) -> [(share of tries right, vote right)]
     used = []
-    for r in labels or read_jsonl(LABELS):
+    labels = labels or read_jsonl(LABELS)
+    asked = {r["split"] for r in labels if r["id"] in by_id}  # leave out sections this run never tried
+    for r in [r for r in labels if r["split"] in asked]:
         mine = by_id.get(r["id"], [])[:tries]
         used += mine
         answers = [solve.extract_answer(g["text"]) for g in mine]
@@ -55,9 +57,10 @@ def main():
     ap.add_argument("--weights-dir")
     ap.add_argument("--output-dir", required=True)
     ap.add_argument("--tries", type=int, default=8)
-    ap.add_argument("--limit", type=int, default=400, help="only the first N puzzles (to check that everything runs)")
+    ap.add_argument("--splits", nargs="+", default=["seen", "harder", "unseen"])
+    ap.add_argument("--limit", type=int, default=600, help="only the first N puzzles (to check that everything runs)")
     args = ap.parse_args()
-    rows = read_jsonl(LABELS)[:args.limit]
+    rows = [r for r in read_jsonl(LABELS) if r["split"] in args.splits][:args.limit]
     if args.weights_dir:
         gens, answers = {}, {}
         model, began = solve.VllmSampler(args.weights_dir), time.time()

@@ -30,15 +30,11 @@ fields, duplicates, a solution that ends in the wrong answer, puzzles from our m
 **Test-only types, never generate these for training:** input-output machines (`machine`), cubes and dice (`cubes`),
 letter arithmetic (`letters`).
 
-To add the 200 harder puzzles to the mock test (at least 25 from each of the 8 kit types), save them as
-`data/mock/harder.jsonl` and run:
+The mock test has 600 puzzles: 200 seen, 200 unseen and 200 harder. The harder ones (`eval/harder_puzzles.py`) are our own guess
+at what the organisers mean by harder: more people, more steps and longer chains than difficulty 3. Nobody trains on them.
+Runs from before 27 December, 3 PM have no harder score, so compare their seen and unseen scores but not their objective.
 
-```
-python eval/build_mock_test.py --harder data/mock/harder.jsonl
-```
-
-The seen and unseen puzzles stay exactly the same, so those two scores can still be compared with older runs. The overall
-objective can't be: it covers two splits before this step and three after it.
+`eval/kaggle_baseline.ipynb` scores the untouched model on all 600, with 8 tries each.
 
 ## Train (round 1): the model learns from its own correct solutions
 

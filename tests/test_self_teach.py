@@ -106,11 +106,17 @@ class Commands(unittest.TestCase):
             with open(f"{d}/w/base/config.json", "w") as f:
                 f.write("{}")
             out = self.run_py("eval/quick_test.py", "--weights-dir", f"{d}/w", "--output-dir", f"{d}/out", "--tries", "4")
-            self.assertEqual(len(st.read_jsonl(f"{d}/out/generations.jsonl")), 1600)
+            self.assertEqual(len(st.read_jsonl(f"{d}/out/generations.jsonl")), 2400)
             self.assertIn("one try", out)
 
 
 class QuickScore(unittest.TestCase):
+    def test_sections_never_asked_are_left_out_but_gaps_count_as_wrong(self):
+        labels = [{**row(i), "split": s} for i, s in (("a", "seen"), ("b", "seen"), ("c", "harder"))]
+        table = quick_test.summary([{"id": "a", "text": good("x"), "n_tokens": 50}], 4, labels)
+        self.assertEqual(table["one try"]["seen"], 0.5)
+        self.assertNotIn("harder", table["one try"])
+
     def test_baseline_matches_the_saved_run(self):
         with gzip.open(os.path.join(helpers.ROOT, "logs", "mock_untouched_qwen3-1.7b.generations.jsonl.gz"), "rt", encoding="utf-8") as f:
             table = quick_test.summary([json.loads(line) for line in f], tries=4)
