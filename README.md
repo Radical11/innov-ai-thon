@@ -39,19 +39,20 @@ Runs from before 27 December, 3 PM have no harder score, so compare their seen a
 ## Train (round 1): the model learns from its own correct solutions
 
 **Easiest: `train/kaggle_round1.ipynb`** on Kaggle, set up like the test notebook below. It rehearses the whole chain on 24
-puzzles, then does the real run (about 5 hours on T4 x2). The steps:
+puzzles, then does the real run (about 3 hours on T4 x2, or 5 if you delete `data/train/round1/` so it makes the tries again). The steps:
 
 1. `train/new_puzzles.py`: 11 puzzle types that aren't in the organisers' data (truth-tellers, rankings, syllogisms and so on).
    Each puzzle has exactly one right answer, checked by trying every possibility.
 2. `train/self_teach.py pool`: 180 puzzles from each organisers' type and 130 from each new one, saved in `data/train/pool.jsonl`.
 3. `train/self_teach.py sample` and `select`: the untouched model tries each puzzle up to 12 times, and we keep its 2 shortest
-   right solutions. Right answers that look like luck are dropped.
+   right solutions. Right answers that look like luck are dropped. All 19,948 tries are saved in `data/train/round1/`. A crash cut that
+   run short, so the second half of the puzzles got up to 8 tries instead of 12.
 4. `train/train_lora.py`: the organisers' training script with a fixed seed.
 5. `eval/quick_test.py`: 8 tries on every mock puzzle. Compare the "one try" numbers; votes are noisier.
 
 ## Train (round 2): a bigger teacher fills the gaps
 
-**`train/kaggle_round2.ipynb`** on Kaggle, with this repo and round 1's notebook output attached. New compared with round 1:
+**`train/kaggle_round2.ipynb`** on Kaggle, with this repo attached. It reuses round 1's saved tries. New compared with round 1:
 
 1. `train/public_puzzles.py`: 2,160 puzzles of 21 more types from two public sets, saved in `data/train/public.jsonl`.
 2. Qwen3-8B (`Qwen/Qwen3-8B-AWQ`, Apache 2.0) tries the puzzles our model has no good solution to, up to 8 times each. Only right

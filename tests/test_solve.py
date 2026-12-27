@@ -169,6 +169,11 @@ class MatchesKit(unittest.TestCase):
                            ("Final Answer: ANSWER: X", "X"), ("ANSWER: " + "x" * 90, "x" * 64)):
             self.assertEqual(solve.extract_answer(text).strip("* "), want)
 
+    def test_an_answer_line_with_only_spaces_is_no_answer(self):
+        # round 1 on Kaggle stopped on this: 2 of the model's 19,948 tries ended this way
+        for text in ("So all three are liars.\n\n**ANSWER: ", "ANSWER:  \n", "**Answer:**  \nANSWER: "):
+            self.assertEqual(solve.extract_answer(text), "")
+
 
 if __name__ == "__main__":
     unittest.main()

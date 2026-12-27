@@ -49,7 +49,7 @@ NESTED_RE = re.compile(r"[*_`#\s]*(?:final\s+)?ANSWER[*_`]*\s*[:：]\s*(.+)", re
 
 def extract_answer(text):
     found = ANSWER_RE.findall(text or "")
-    ans = found[-1].strip().splitlines()[0].strip() if found else ""
+    ans = (found[-1].strip().splitlines() or [""])[0].strip() if found else ""  # "ANSWER: " and nothing after it is no answer
     nested = NESTED_RE.match(ans)
     while nested:
         ans = nested.group(1).strip()
