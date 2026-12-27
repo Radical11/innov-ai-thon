@@ -88,6 +88,7 @@ What we measured, and why it works this way: `report/baseline_and_voting.md`.
 
 - Organisers' starter kit (training and dev puzzles)
 - Qwen3-1.7B, Apache-2.0
+- Ouro-1.4B-Thinking, Apache-2.0: side test only, not in our entry (`report/looped_model_ouro.md`)
 - Mock test: 200 kit dev puzzles plus 200 from our own generators in `eval/test_only_puzzles.py`
 
 The code in `eval/`, `tests/` and `solve.py` was written with Claude Code.
