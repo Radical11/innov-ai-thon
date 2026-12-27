@@ -31,3 +31,17 @@ other. Giving up early on puzzles with no answer, or capping answers at 512 toke
 
 Teach the model short solutions that always finish. Fewer wasted tokens means more tries fit in the time limit, and the
 tie-breaker is tokens per puzzle.
+
+## All 600 puzzles, with the harder section
+
+8 tries per puzzle (`logs/mock600_untouched_qwen3-1.7b.generations.jsonl.gz`). These are the numbers new models are compared with.
+
+| | Seen | Harder | Unseen | Objective |
+|---|---|---|---|---|
+| One try (average of 8) | 0.340 | 0.090 | 0.178 | **0.176** |
+| Vote over 8 tries | 0.430 | 0.160 | 0.260 | **0.261** |
+| Right at least once in 8 | 62% | 31% | 54% | |
+| Tries cut off at 1,024 tokens | 9% | 28% | 24% | |
+
+Harder, one try, by type: coding 0%, scheduling 4%, direction 5%, calendar 6%, series 6%, blood 16%, seating 16%, arithmetic 18%.
+We wrote the harder puzzles ourselves, so the organisers' harder section may be easier or tougher than this.
