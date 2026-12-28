@@ -13,3 +13,7 @@ run,seen,harder,unseen,objective,tokens_per_puzzle
 "round 2 taught, 600 puzzles, vote over 8 tries",0.520,0.220,0.344,0.341,4256
 "round 2 taught merged, 600 puzzles, one try",0.427,0.117,0.213,0.220,532
 "round 2 taught merged, 600 puzzles, vote over 8 tries",0.525,0.240,0.345,0.351,4258
+"round 3 short400, 600 puzzles, one try",0.366,0.136,0.224,0.223,401
+"round 3 short400, 600 puzzles, vote over 8 tries",0.400,0.170,0.364,0.298,3208
+"round 3 short1200, 600 puzzles, one try",0.404,0.151,0.206,0.230,402
+"round 3 short1200, 600 puzzles, vote over 8 tries",0.460,0.205,0.350,0.323,3216

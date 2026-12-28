@@ -52,3 +52,22 @@ Untouched against the best version, 8 tries on each of the 600 puzzles.
 
 Cut-offs come mostly from four types. For the best version: harder scheduling 83% of tries, harder coding 74%, letter arithmetic 65%,
 harder seating 56%. Shorter solutions for these are the clearest next gain.
+
+## Round 3: shorter solutions for scheduling, coding and seating (28 Dec)
+
+Round 2 taught's data, with its solutions for these three types swapped for the organisers' short ones.
+
+| Version | Training examples | Seen | Harder | Unseen | One try | Vote over 8 | Tokens per try | Cut off (seen / harder / unseen) |
+|---|---|---|---|---|---|---|---|---|
+| Round 2 taught | 7,294 | 0.422 | 0.115 | 0.205 | 0.214 | **0.341** | 532 | 10% / 29% / 27% |
+| short400 (400 of each type) | 7,997 | 0.366 | 0.136 | 0.224 | 0.223 | 0.298 | 401 | 1% / 2% / 27% |
+| short1200 (1,200 of each type) | 10,397 | 0.404 | 0.151 | 0.206 | **0.230** | 0.323 | 402 | 1% / 2% / 27% |
+
+- Cut-offs on seen and harder puzzles almost disappear, and one try is slightly better (short1200 against taught: +0.015, -0.002 to +0.033).
+- The vote is not better: short1200 -0.017 (-0.053 to +0.022), short400 -0.043 (-0.082 to -0.004).
+- Shorter answers leave time for more tries, so we also replayed the votes with equal tokens per puzzle. At 1,900, about what a T4 manages
+  for 2,000 puzzles, short1200 scores 0.301 and taught 0.295 to 0.300: a tie.
+- By type (one try, taught to short1200): scheduling gains (seen 29% to 42%, harder 6% to 20%), seen seating loses (45% to 30%), and harder
+  coding stays at 0%. Short solutions suit scheduling, not seating.
+
+**Decision:** neither clearly beats round 2 taught, so it stays our best version.
