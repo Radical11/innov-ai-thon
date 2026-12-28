@@ -38,3 +38,17 @@ the same number of its own (4 + 4 against 8: 0.303 and 0.339).
 
 Harder coding stays at 0% for every version. With one try the best version gets 6% of harder scheduling and 7% of harder calendar
 puzzles, and 29% of its tries on harder puzzles are still cut off at 1,024 tokens.
+
+## How training changed the mistakes
+
+Untouched against the best version, 8 tries on each of the 600 puzzles.
+
+| | Untouched | Best version |
+|---|---|---|
+| Right answer, but not on the answer line (new types) | 4.6% of tries | 0% |
+| Right when all 8 tries agree | 65% (52 puzzles) | 95% (40 puzzles) |
+| Cut off at 1,024 tokens (all tries) | 20% | 22% |
+| Harder puzzles right at least once in 8 tries | 31% | 38% |
+
+Cut-offs come mostly from four types. For the best version: harder scheduling 83% of tries, harder coding 74%, letter arithmetic 65%,
+harder seating 56%. Shorter solutions for these are the clearest next gain.
