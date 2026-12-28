@@ -77,7 +77,21 @@ couldn't solve the toughest puzzles. Here Qwen3-8B first thinks for up to 4,096 
 right write-ups (`train/thinking_teacher.py`). The 2,230 puzzles are in `data/train/round4/pool.jsonl`: ones nobody solved in round 2, plus new
 level 3 puzzles. Two versions, **taught_think** and **short_think**, add the same write-ups to round 2's **taught** and round 3's **short400**.
 
+## Train (round 5): more of the organisers' solutions, where they help
+
+**`train/kaggle_round5.ipynb`** on Kaggle, with this repo and `timing.jsonl` (see below) attached (about 7 hours on T4 x2). The organisers' short
+solutions helped scheduling, direction and blood relations in rounds 1 and 3, so round 4's **taught_think** file gets many more of them
+(`train/short_solutions.py --types`). Two versions, **four1200** and **three2000**; the files are in `data/train/round5/`.
+
 Results: `report/training_rounds.md`. The best version so far is round 2 **taught**.
+
+## Side tests
+
+None of these are in our entry.
+
+- A model that loops its layers: `report/looped_model_ouro.md`
+- Letting the model judge its own tries, or finish the ones that ran out of space: `report/judging_test.md`
+- Voting across several of our versions: `eval/mix_versions.py`, results in `report/training_rounds.md`
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
 
@@ -127,8 +141,8 @@ What we measured, and why it works this way: `report/baseline_and_voting.md`.
 
 - Organisers' starter kit (training and dev puzzles)
 - Qwen3-1.7B, Apache-2.0
-- Qwen3-8B-AWQ, Apache-2.0: teacher in round 2, not in our entry
-- udgamlabs/logic-puzzles and nvidia/Nemotron-RL-ReasoningGym-v1, CC BY 4.0: training puzzles in round 2
+- Qwen3-8B-AWQ, Apache-2.0: teacher in rounds 2 and 4, not in our entry
+- udgamlabs/logic-puzzles and nvidia/Nemotron-RL-ReasoningGym-v1, CC BY 4.0: training puzzles from round 2 on
 - Ouro-1.4B-Thinking, Apache-2.0: side test only, not in our entry (`report/looped_model_ouro.md`)
 - Mock test: 200 kit dev puzzles plus 200 from our own generators in `eval/test_only_puzzles.py`
 
