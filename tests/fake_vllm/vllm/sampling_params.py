@@ -6,4 +6,4 @@ class RepetitionDetectionParams:
 class SamplingParams:
     def __init__(self, n=1, temperature=1.0, top_p=1.0, top_k=0, seed=None, max_tokens=16, repetition_detection=None):
         assert max_tokens <= 1024
-        self.n = n
+        self.n, self.seed = n, seed

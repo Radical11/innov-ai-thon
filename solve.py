@@ -2,7 +2,8 @@
 
     python solve.py --input test_inputs.jsonl --output-dir out/ --weights-dir weights/
 
-weights/base/ holds the model; weights/adapter/ (optional) holds a LoRA adapter.
+weights/base/ holds the model; weights/adapter/ (optional) holds a LoRA adapter. weights/adapters/ (optional) holds a folder for
+each of several adapters instead: then the tries at a puzzle take turns between these versions of the model.
 Writes predictions.csv, generations.jsonl and run_info.json to the output folder.
 
 Voting: ask twice about every puzzle. Puzzles whose answers disagree get up to 8 tries, two at a time. Then, if
@@ -149,13 +150,14 @@ def tensor_sizes(path):
 
 
 def count_params(weights_dir):
-    """Parameters under the 2.0B rule: base model + unmerged adapter, with a tied output layer counted once."""
+    """Parameters under the 2.0B rule: base model + every unmerged adapter, with a tied output layer counted once."""
     with open(os.path.join(weights_dir, "base", "config.json"), encoding="utf-8") as f:
         tied = json.load(f).get("tie_word_embeddings", False)
     sizes = {}
-    for part in ("base", "adapter"):
+    for part in ("base", "adapter", os.path.join("adapters", "*")):
         for path in glob.glob(os.path.join(weights_dir, part, "*.safetensors")):
-            sizes.update({(part, k): n for k, n in tensor_sizes(path).items()})
+            folder = part if part == "base" else os.path.dirname(path)
+            sizes.update({(folder, k): n for k, n in tensor_sizes(path).items()})
     if tied:
         sizes.pop(("base", "lm_head.weight"), None)
     return sum(sizes.values())
@@ -177,6 +179,12 @@ def lora_rank_limit(rank):
     return next(r for r in (8, 16, 32, 64, 128, 256, 320, 512) if r >= rank)  # the sizes vLLM accepts
 
 
+def adapter_folders(weights_dir):
+    single = os.path.join(weights_dir, "adapter")
+    several = sorted(p for p in glob.glob(os.path.join(weights_dir, "adapters", "*")) if os.path.isdir(p))
+    return ([single] if os.path.isdir(single) else []) + several
+
+
 # ---------------------------------------------------------------- the model
 class VllmSampler:
     def __init__(self, weights_dir):
@@ -184,13 +192,16 @@ class VllmSampler:
         os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
         from vllm import LLM
 
-        base, adapter = os.path.join(weights_dir, "base"), os.path.join(weights_dir, "adapter")
-        extra, self.lora = {}, None
-        if os.path.isdir(adapter):
+        base, adapters = os.path.join(weights_dir, "base"), adapter_folders(weights_dir)
+        extra, self.loras = {}, []
+        if adapters:
             from vllm.lora.request import LoRARequest
-            with open(os.path.join(adapter, "adapter_config.json"), encoding="utf-8") as f:
-                extra = {"enable_lora": True, "max_lora_rank": lora_rank_limit(json.load(f)["r"])}
-            self.lora = LoRARequest("adapter", 1, adapter)
+            ranks = []
+            for i, folder in enumerate(adapters, 1):
+                with open(os.path.join(folder, "adapter_config.json"), encoding="utf-8") as f:
+                    ranks.append(json.load(f)["r"])
+                self.loras.append(LoRARequest(os.path.basename(folder), i, folder))
+            extra = {"enable_lora": True, "max_lora_rank": lora_rank_limit(max(ranks)), "max_loras": len(adapters)}
         # float16 on every GPU: a Kaggle T4 has no bfloat16, and our test runs should match the final run
         self.llm = LLM(model=base, dtype="float16", max_model_len=CONTEXT, gpu_memory_utilization=0.9, seed=SEED, **extra)
         self.tok = self.llm.get_tokenizer()
@@ -204,10 +215,17 @@ class VllmSampler:
         from vllm import SamplingParams
         from vllm.sampling_params import RepetitionDetectionParams
 
-        params = SamplingParams(n=n, seed=seed, max_tokens=MAX_NEW_TOKENS, **SAMPLING,
+        params = lambda n, seed: SamplingParams(n=n, seed=seed, max_tokens=MAX_NEW_TOKENS, **SAMPLING,
                                 # stop an answer that keeps repeating itself: it won't finish, and tokens are the tie-breaker
                                 repetition_detection=RepetitionDetectionParams(max_pattern_size=120, min_pattern_size=8, min_count=4))
-        results = self.llm.generate([self.prompt(q) for q in questions], params, lora_request=self.lora, use_tqdm=False)
+        prompts = [self.prompt(q) for q in questions]
+        if len(self.loras) > 1:  # try number i goes to version i, starting again after the last one
+            tries = range(seed - SEED, seed - SEED + n)
+            results = self.llm.generate([p for p in prompts for _ in tries], [params(1, SEED + i) for _ in prompts for i in tries],
+                                        lora_request=[self.loras[i % len(self.loras)] for _ in prompts for i in tries], use_tqdm=False)
+            flat = [(r.outputs[0].text, len(r.outputs[0].token_ids)) for r in results]
+            return [flat[k:k + n] for k in range(0, len(flat), n)]
+        results = self.llm.generate(prompts, params(n, seed), lora_request=self.loras[0] if self.loras else None, use_tqdm=False)
         return [[(o.text, len(o.token_ids)) for o in r.outputs] for r in results]
 
 
@@ -255,7 +273,8 @@ def main():
     info.update(n_puzzles=len(rows), n_answered=sum(map(bool, answers.values())),
                 mean_generated_tokens=round(tokens / max(1, len(rows)), 1),
                 mean_samples=round(sum(map(len, gens.values())) / max(1, len(rows)), 2),
-                settings={"round": ROUND, "agree": AGREE, "first_agree": FIRST_AGREE, "first_samples": FIRST_SAMPLES, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING},
+                settings={"round": ROUND, "agree": AGREE, "first_agree": FIRST_AGREE, "first_samples": FIRST_SAMPLES, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING,
+                          "versions": [os.path.basename(p) for p in adapter_folders(args.weights_dir)]},
                 gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], python=platform.python_version(),
                 torch=torch.__version__, transformers=transformers.__version__, vllm=vllm.__version__,
                 wall_seconds=round(time.time() - started, 1))

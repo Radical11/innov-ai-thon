@@ -2,6 +2,8 @@
 
   python train/merge_adapter.py --base weights/base --adapter weights/round2_taught/adapter --out merged/base
 
+Given several adapters, it merges their average: one model of the same size that blends all of them.
+
 Merges in float32 and saves float16, which is what solve.py runs. Then it reloads the saved model and compares its next-token
 scores with base + adapter; it stops with an error if they differ by more than rounding would explain.
 """
@@ -27,14 +29,21 @@ def scores(model, ids):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
-    ap.add_argument("--adapter", required=True)
+    ap.add_argument("--adapter", required=True, nargs="+")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
     base = AutoModelForCausalLM.from_pretrained(args.base, dtype=torch.float32).eval()
     ids = torch.randint(0, base.config.vocab_size, (1, 64), generator=torch.Generator().manual_seed(0))
     plain = scores(base, ids)
-    model = PeftModel.from_pretrained(base, args.adapter).eval()
+    names = [f"a{i}" for i in range(len(args.adapter))]
+    model = PeftModel.from_pretrained(base, args.adapter[0], adapter_name=names[0])
+    for name, path in zip(names[1:], args.adapter[1:]):
+        model.load_adapter(path, adapter_name=name)
+    if len(names) > 1:  # "cat" keeps the average of their changes exact
+        model.add_weighted_adapter(names, [1 / len(names)] * len(names), "average", combination_type="cat")
+        model.set_adapter("average")
+    model.eval()
     want = scores(model, ids)
     merged = model.merge_and_unload().to(torch.float16)
     merged.save_pretrained(args.out)

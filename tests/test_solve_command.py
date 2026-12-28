@@ -7,15 +7,20 @@ import sys
 import tempfile
 import unittest
 
+import solve
 from test_solve import fake_weights
 
 
 class Command(unittest.TestCase):
-    def run_solve(self, d, n=300, adapter=False, **env):
+    def run_solve(self, d, n=300, adapter=False, versions=(), **env):
         fake_weights(f"{d}/weights/base/model.safetensors", {"w": [10, 10]}, {"tie_word_embeddings": True})
         if adapter:
             fake_weights(f"{d}/weights/adapter/adapter_model.safetensors", {"lora_A": [2, 8]})
             with open(f"{d}/weights/adapter/adapter_config.json", "w") as f:
+                json.dump({"r": 16}, f)
+        for v in versions:
+            fake_weights(f"{d}/weights/adapters/{v}/adapter_model.safetensors", {"lora_A": [2, 8]})
+            with open(f"{d}/weights/adapters/{v}/adapter_config.json", "w") as f:
                 json.dump({"r": 16}, f)
         with open(f"{d}/in.jsonl", "w") as f:
             f.writelines(json.dumps({"id": f"p{i}", "question": "split" if i == 0 else f"q{i}"}) + "\n" for i in range(n))
@@ -35,6 +40,18 @@ class Command(unittest.TestCase):
         self.assertEqual((info["n_params"], info["n_answered"]), (116, 300))
         self.assertEqual(sorted(info["weight_sha256"]), ["adapter/adapter_model.safetensors", "base/model.safetensors"])
         self.assertEqual(info["mean_samples"], round((299 * 4 + 16) / 300, 2))
+
+    def test_three_versions_take_turns_and_all_count_as_parameters(self):
+        with tempfile.TemporaryDirectory() as d:
+            run, info = self.run_solve(d, n=3, versions=("1_a", "2_b", "3_c"), FAKE_SHOW_VERSION="1")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            with open(f"{d}/out/generations.jsonl") as f:
+                tries = [json.loads(x) for x in f]
+        first = [t["text"] for t in tries if t["id"] == "p0"]
+        self.assertEqual(first[:7], [f"{v} seed {solve.SEED + i}\nANSWER: {i}" for i, v in enumerate(["1_a", "2_b", "3_c"] * 2 + ["1_a"])])
+        self.assertEqual(info["n_params"], 100 + 3 * 16)
+        self.assertEqual(len(info["weight_sha256"]), 4)
+        self.assertEqual(info["settings"]["versions"], ["1_a", "2_b", "3_c"])
 
     def test_crash_partway_still_leaves_a_valid_submission(self):
         with tempfile.TemporaryDirectory() as d:
