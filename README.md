@@ -64,6 +64,12 @@ Puzzle credits: [udgamlabs/logic-puzzles](https://huggingface.co/datasets/udgaml
 [nvidia/Nemotron-RL-ReasoningGym-v1](https://huggingface.co/datasets/nvidia/Nemotron-RL-ReasoningGym-v1), both
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We picked some types and reworded how the answer is asked for.
 
+## Train (round 3): shorter solutions where the model runs out of space
+
+**`train/kaggle_round3.ipynb`** on Kaggle, with this repo attached (about 5 hours on T4 x2). It starts from round 2's best training file and
+swaps the long solutions for scheduling, coding and seating for the organisers' short ones (`train/short_solutions.py`). Two versions,
+**short400** and **short1200**, use 400 and 1,200 puzzles of each type. The files are in `data/train/round3/`.
+
 Results: `report/training_rounds.md`. The best version so far is round 2 **taught**.
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
