@@ -18,3 +18,7 @@ run,seen,harder,unseen,objective,tokens_per_puzzle
 "round 3 short1200, 600 puzzles, one try",0.404,0.151,0.206,0.230,402
 "round 3 short1200, 600 puzzles, vote over 8 tries",0.460,0.205,0.350,0.323,3216
 "round 2 taught merged, solve.py on the 600 puzzles for 105 minutes on a T4",0.535,0.215,0.344,0.341,5767
+"round 4 taught_think, 600 puzzles, one try",0.427,0.113,0.239,0.227,513
+"round 4 taught_think, 600 puzzles, vote over 8 tries",0.530,0.185,0.374,0.336,4104
+"round 4 short_think, 600 puzzles, one try",0.352,0.138,0.210,0.216,395
+"round 4 short_think, 600 puzzles, vote over 8 tries",0.400,0.190,0.355,0.305,3160

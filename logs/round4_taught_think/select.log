@@ -1,0 +1,36 @@
+by type: right / tried, kept
+  ages                 5/5, 5
+  aiw                  2/15, 2
+  arith                26/32, 24
+  base_conversion      1/1, 1
+  blood                52/53, 44
+  caesar_cipher        2/13, 0
+  calendar             28/43, 10
+  calendar_arithmetic  2/3, 0
+  coding               22/47, 14
+  conditions           6/6, 6
+  counting             5/6, 5
+  digit_count          2/3, 2
+  direction            32/51, 27
+  family_relationships 13/18, 2
+  grid_paths           4/5, 4
+  gsm_symbolic         0/1, 0
+  inequality           6/6, 6
+  knight_moves         10/12, 1
+  knights              15/23, 12
+  leg_counting         1/8, 1
+  operators            3/3, 3
+  ranking              6/7, 3
+  scheduling           21/45, 3
+  seating              45/55, 24
+  series               34/35, 34
+  sets                 2/3, 2
+  spell_backward       13/20, 8
+  syllogism            5/5, 3
+  table                3/3, 3
+  tracking             3/3, 0
+  water_jugs           14/18, 3
+  zebra                15/15, 3
+  zebra_puzzles        11/13, 1
+thinking ended by itself in 346/576 tries, 2859 tokens of thinking on average
+7294 rows + 256 write-ups = 7550 rows

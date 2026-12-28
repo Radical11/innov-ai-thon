@@ -71,3 +71,36 @@ Round 2 taught's data, with its solutions for these three types swapped for the 
   coding stays at 0%. Short solutions suit scheduling, not seating.
 
 **Decision:** neither clearly beats round 2 taught, so it stays our best version.
+
+## Round 4: a tutor that thinks first (28 Dec)
+
+Qwen3-8B thought for up to 4,096 tokens about puzzles that nobody solved in round 2, then wrote a short solution. In 225 minutes on two
+GPUs it tried 576 of the 2,230 puzzles. We kept only right write-ups, 256 for taught_think and 254 for short_think.
+
+| Version | Training examples | Seen | Harder | Unseen | One try | Vote over 8 | Tokens per try |
+|---|---|---|---|---|---|---|---|
+| Round 2 taught | 7,294 | 0.422 | 0.115 | 0.205 | 0.214 | **0.341** (merged: 0.351) | 532 |
+| taught_think | 7,550 | 0.427 | 0.113 | 0.239 | **0.227** | 0.336 | 513 |
+| short_think | 8,251 | 0.352 | 0.138 | 0.210 | 0.216 | 0.305 | 395 |
+
+- taught_think is a tie: one try +0.013 (-0.002 to +0.028), vote -0.004 (-0.039 to +0.031). With 1,700 tokens per puzzle, about what a T4
+  manages for 2,000 puzzles, it scores 0.284 and round 2 taught 0.283 to 0.288.
+- Thinking did help the tutor: it solved 21 of 45 scheduling and 45 of 55 seating puzzles that nobody had solved before. But it is slow,
+  so the new write-ups are only 3% of the training examples.
+
+**Decision:** round 2 taught stays our best version.
+
+## Voting across versions
+
+The rules count every unmerged adapter, so the base model with three adapters is 1.77B parameters, still under 2.0B. We replayed votes on
+the saved tries, with an equal number of tries in every row (24 random draws; `eval/mix_versions.py`).
+
+| Tries from | 4 tries | 8 tries |
+|---|---|---|
+| Round 2 taught only | 0.284 | 0.325 |
+| taught_think only | 0.298 | 0.324 |
+| Round 2 taught + taught_think + short1200 | **0.301** (+0.003 to +0.033) | **0.336** (-0.008 to +0.031) |
+| All five trained versions | 0.291 | 0.322 |
+
+The three-way mix looks a little better, but it is the best of eight mixes tried on the same 600 puzzles, so part of the gain is luck.
+It needs a check on puzzles we haven't used for choosing.
