@@ -2,7 +2,7 @@
 
   python eval/score.py out/ --name "untouched Qwen3-1.7B"
 
-Adds a row to report/results.csv and writes the wrong answers to <out>/wrong.jsonl for error analysis.
+Adds a row to report/results.csv (or --report) and writes the wrong answers to <out>/wrong.jsonl for error analysis.
 """
 from __future__ import annotations
 
@@ -39,12 +39,13 @@ def main():
     ap.add_argument("out_dir")
     ap.add_argument("--name", required=True, help="what changed in this run")
     ap.add_argument("--labels", default=os.path.join(ROOT, "data", "mock", "mock_test.jsonl"))
+    ap.add_argument("--report", default=os.path.join(ROOT, "report", "results.csv"), help="CSV report to append to")
     args = ap.parse_args()
     labels = read_jsonl(args.labels)
     row, wrong = score_run(args.out_dir, labels)
     write_jsonl(os.path.join(args.out_dir, "wrong.jsonl"), wrong)
-    log = os.path.join(ROOT, "report", "results.csv")
-    os.makedirs(os.path.dirname(log), exist_ok=True)
+    log = args.report
+    os.makedirs(os.path.dirname(os.path.abspath(log)), exist_ok=True)
     new = not os.path.exists(log)
     with open(log, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLUMNS)

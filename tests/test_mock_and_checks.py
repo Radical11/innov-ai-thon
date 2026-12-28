@@ -1,9 +1,11 @@
 import helpers
+import csv
 import json
 import os
 import tempfile
 import unittest
 from collections import Counter
+from unittest.mock import patch
 
 import build_mock_test as bm
 import check_training_data as ct
@@ -82,6 +84,27 @@ class Score(unittest.TestCase):
         self.assertEqual((row["seen"], row["unseen"], row["tokens_per_puzzle"]), (1.0, 0.0, 30.0))
         self.assertEqual(row["harder"], "")
         self.assertEqual([(w["id"], w["given"], w["answer"]) for w in wrong], [("2", "9", "4")])
+
+    def test_main_creates_nested_report_and_appends_without_duplicate_header(self):
+        labels = [dict(GOOD, id="1", split="seen")]
+        with tempfile.TemporaryDirectory() as d:
+            label_path = os.path.join(d, "labels.jsonl")
+            with open(label_path, "w") as f:
+                f.write(json.dumps(labels[0]) + "\n")
+            with open(os.path.join(d, "predictions.csv"), "w") as f:
+                f.write("id,answer\n1,4\n")
+            with open(os.path.join(d, "generations.jsonl"), "w") as f:
+                f.write(json.dumps({"id": "1", "sample": 0, "n_tokens": 10, "text": "ANSWER: 4"}) + "\n")
+            report = os.path.join(d, "results", "nested", "results.csv")
+            argv = ["score.py", d, "--name", "test run", "--labels", label_path, "--report", report]
+            with patch("sys.argv", argv):
+                sc.main()
+                sc.main()
+            with open(report, newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 2)
+            self.assertEqual([r["seen"] for r in rows], ["1.0", "1.0"])
+            self.assertTrue(os.path.isfile(os.path.join(d, "wrong.jsonl")))
 
 
 if __name__ == "__main__":
