@@ -18,6 +18,19 @@ Our entry: a model with at most 2.0B parameters that solves logic and aptitude p
 2. Unzip the organisers' starter kit and copy its `data/*.jsonl` files into `data/kit/`.
 3. Run `python run_tests.py`. Every line should say `ok`. This needs no GPU and no extra packages.
 
+## The submitted weights, and how to rebuild them
+
+Our entry is Qwen3-1.7B with one LoRA adapter merged in (round 2 **taught**): 1,720,574,976 parameters, no separate adapter. We trained it
+on 7,294 short, correct solutions: the model's own, plus Qwen3-8B's for puzzles our model had no good solution to.
+
+| Step | How | Time |
+|---|---|---|
+| Rebuild only the weights, from the saved training file | `train/kaggle_final_weights.ipynb` | 1.9 hours of training on one T4 |
+| Rebuild everything, training file included | `train/kaggle_round2.ipynb`, then `train/merge_adapter.py` | 8.7 hours on two T4s |
+
+Settings, loss log, hardware, GPU hours and SHA-256 are in `logs/final/`. GPU training isn't exact to the last bit, so a rebuilt file can have
+a different hash.
+
 ## Data role: check every training file before sharing it
 
 ```

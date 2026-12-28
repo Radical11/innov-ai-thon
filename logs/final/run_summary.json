@@ -1,0 +1,19 @@
+{
+ "gpus": [
+  "Tesla T4"
+ ],
+ "wall_seconds": 7010,
+ "gpu_hours": 1.947,
+ "global_steps": 912,
+ "weight_sha256": {
+  "base/model.safetensors": "0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da"
+ },
+ "train_loss": 0.11087598324867717,
+ "n_params": 1720574976,
+ "made_from": {
+  "base_model": "Qwen/Qwen3-1.7B, revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "training_file": "data/train/round2/train_taught.jsonl.gz (7,294 examples)",
+  "adapter_sha256": "a85541640e7ebbc8adf7b3e1a8ab8e5d4ecda0a57e2c045546165ff425e65523",
+  "merged_with": "train/merge_adapter.py, saved as float16"
+ }
+}
