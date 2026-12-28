@@ -1,0 +1,21 @@
+puzzles with a good solution, by type
+  blood       29/180   first tries right: 22%
+  scheduling  42/180   first tries right: 18%
+  direction   48/180   first tries right: 17%
+  coding      62/180   first tries right: 22%
+  tracking    58/130   first tries right: 36%
+  knights     59/130   first tries right: 35%
+  seating     89/180   first tries right: 26%
+  calendar    107/180   first tries right: 44%
+  ranking     90/130   first tries right: 49%
+  series      132/180   first tries right: 58%
+  arith       139/180   first tries right: 64%
+  counting    102/130   first tries right: 43%
+  operators   104/130   first tries right: 61%
+  table       111/130   first tries right: 82%
+  syllogism   111/130   first tries right: 76%
+  inequality  119/130   first tries right: 82%
+  sets        126/130   first tries right: 62%
+  conditions  129/130   first tries right: 89%
+  ages        130/130   first tries right: 76%
+train_own: 3453 rows   train_mixed: 4245 rows

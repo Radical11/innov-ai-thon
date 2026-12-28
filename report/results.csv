@@ -3,3 +3,11 @@ run,seen,harder,unseen,objective,tokens_per_puzzle
 "untouched Qwen3-1.7B, 600 puzzles, one try",0.340,0.090,0.178,0.176,494
 "untouched Qwen3-1.7B, 600 puzzles, vote over 8 tries",0.430,0.160,0.260,0.261,3952
 "untouched Qwen3-1.7B, 600 puzzles, vote over 8 tries, unreadable votes ignored",0.430,0.160,0.305,0.278,3952
+"round 1 own, 600 puzzles, one try",0.354,0.087,0.222,0.193,496
+"round 1 own, 600 puzzles, vote over 8 tries",0.400,0.125,0.334,0.263,3968
+"round 1 mixed, 600 puzzles, one try",0.369,0.113,0.220,0.210,372
+"round 1 mixed, 600 puzzles, vote over 8 tries",0.430,0.120,0.315,0.259,2976
+"round 2 own, 600 puzzles, one try",0.357,0.099,0.214,0.198,497
+"round 2 own, 600 puzzles, vote over 8 tries",0.430,0.150,0.334,0.284,3976
+"round 2 taught, 600 puzzles, one try",0.422,0.115,0.205,0.214,532
+"round 2 taught, 600 puzzles, vote over 8 tries",0.520,0.220,0.344,0.341,4256

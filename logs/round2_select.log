@@ -1,0 +1,44 @@
+puzzles with a good solution, by type
+  caesar_cipher 0/46   first tries right: 0%
+  spell_backward 0/110   first tries right: 3%
+  aiw         4/110   first tries right: 3%
+  zebra_puzzles 4/110   first tries right: 4%
+  family_relationships 8/110   first tries right: 43%
+  water_jugs  12/110   first tries right: 10%
+  blood       30/180   first tries right: 22%
+  scheduling  39/180   first tries right: 17%
+  leg_counting 28/110   first tries right: 15%
+  direction   46/180   first tries right: 17%
+  coding      60/180   first tries right: 22%
+  knight_moves 45/110   first tries right: 32%
+  zebra       47/110   first tries right: 30%
+  tracking    57/130   first tries right: 36%
+  knights     59/130   first tries right: 35%
+  grid_paths  50/110   first tries right: 8%
+  seating     86/180   first tries right: 26%
+  calendar_arithmetic 55/110   first tries right: 29%
+  calendar    111/180   first tries right: 44%
+  ranking     88/130   first tries right: 51%
+  series      128/180   first tries right: 58%
+  arith       139/180   first tries right: 64%
+  counting    101/130   first tries right: 44%
+  time_intervals 19/24   first tries right: 61%
+  operators   103/130   first tries right: 62%
+  base_conversion 88/110   first tries right: 69%
+  digit_count 94/110   first tries right: 51%
+  table       112/130   first tries right: 82%
+  syllogism   112/130   first tries right: 77%
+  gsm_symbolic 99/110   first tries right: 75%
+  task_schedule 100/110   first tries right: 42%
+  inequality  120/130   first tries right: 82%
+  simple_geometry 102/110   first tries right: 82%
+  sets        126/130   first tries right: 62%
+  shortest_route 108/110   first tries right: 71%
+  simple_equations 108/110   first tries right: 96%
+  balance_scale 109/110   first tries right: 63%
+  conditions  129/130   first tries right: 87%
+  ages        130/130   first tries right: 76%
+  variable_chain 110/110   first tries right: 90%
+train_own: 5734 rows   train_mixed: 6535 rows
+puzzles only the teacher solved, out of those it tried: aiw 26/106, arith 15/41, balance_scale 1/1, base_conversion 19/22, blood 82/150, caesar_cipher 0/46, calendar 30/69, calendar_arithmetic 44/55, coding 45/120, conditions 0/1, counting 17/29, digit_count 7/16, direction 80/134, family_relationships 30/102, grid_paths 19/60, gsm_symbolic 8/11, inequality 8/10, knight_moves 33/65, knights 8/71, leg_counting 48/82, operators 26/27, ranking 31/42, scheduling 9/141, seating 21/94, series 40/52, sets 4/4, shortest_route 2/2, simple_equations 2/2, simple_geometry 7/8, spell_backward 8/110, syllogism 17/18, table 16/18, task_schedule 10/10, time_intervals 5/5, tracking 68/73, water_jugs 28/98, zebra 6/63, zebra_puzzles 2/106
+train_taught: 7294 rows
