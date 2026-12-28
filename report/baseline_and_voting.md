@@ -79,3 +79,13 @@ new `solve.py`, stopping both after the same number of tokens (up to 8 tries, av
 
 The other three models we replayed gained 0 to 0.009, apart from round 1 mixed at 1,900 and 2,600 tokens (-0.003 and -0.001, within chance).
 Capping tries at 896 or 768 tokens scored lower on all of them.
+
+## Full-size timing run (28 Dec)
+
+`solve.py` with the best trained version (round 2 taught, adapter merged into the model) on 2,000 puzzles, one Kaggle T4:
+**6,258 seconds (104 minutes)**, 4.7 tries and 1,852 tokens per puzzle, 1,947 puzzles answered. Every puzzle got at least 4 tries and 737
+got 6. On the 1,000 of them that have labels it gave 512 right answers. This run used the old order, before "undecided first".
+
+Merging kept the accuracy: on the mock test the merged model scored 0.220 with one try and 0.351 with a vote over 8, against 0.214 and
+0.341 with a separate adapter, which is within chance. Files: `logs/timing1/`. Merged weights' SHA-256:
+`0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da`.

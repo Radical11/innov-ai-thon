@@ -1,0 +1,23 @@
+model ready after 73s
+round 1: 250/2000 puzzles, 113s
+round 1: 500/2000 puzzles, 293s
+round 1: 750/2000 puzzles, 476s
+round 1: 1000/2000 puzzles, 405s
+round 1: 1250/2000 puzzles, 322s
+round 1: 1500/2000 puzzles, 301s
+round 1: 1750/2000 puzzles, 291s
+round 1: 2000/2000 puzzles, 296s
+round 2: 250/2000 puzzles, 100s
+round 2: 500/2000 puzzles, 300s
+round 2: 750/2000 puzzles, 481s
+round 2: 1000/2000 puzzles, 410s
+round 2: 1250/2000 puzzles, 313s
+round 2: 1500/2000 puzzles, 300s
+round 2: 1750/2000 puzzles, 310s
+round 2: 2000/2000 puzzles, 296s
+round 3: 233/1398 puzzles, 149s
+round 3: 466/1398 puzzles, 376s
+round 3: 699/1398 puzzles, 597s
+round 3: 737/1398 puzzles, 56s
+TIME LIMIT: stopping in round 3; 2000/2000 puzzles answered
+answered 1947/2000, 4.74 samples and 1852.5 tokens per puzzle, 6258s in total
