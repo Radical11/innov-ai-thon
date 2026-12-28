@@ -44,6 +44,7 @@ def main():
     row, wrong = score_run(args.out_dir, labels)
     write_jsonl(os.path.join(args.out_dir, "wrong.jsonl"), wrong)
     log = os.path.join(ROOT, "report", "results.csv")
+    os.makedirs(os.path.dirname(log), exist_ok=True)
     new = not os.path.exists(log)
     with open(log, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLUMNS)

@@ -89,3 +89,17 @@ got 6. On the 1,000 of them that have labels it gave 512 right answers. This run
 Merging kept the accuracy: on the mock test the merged model scored 0.220 with one try and 0.351 with a vote over 8, against 0.214 and
 0.341 with a separate adapter, which is within chance. Files: `logs/timing1/`. Merged weights' SHA-256:
 `0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da`.
+
+## The final script on two GPUs (28 Dec)
+
+The same model with "undecided first", run on a teammate's Kaggle account. Its merged weights have the same SHA-256 as ours.
+
+| Run on one T4 | Time | Tries per puzzle | Tokens per puzzle | Result |
+|---|---|---|---|---|
+| 2,000 puzzles, old order | 6,258 s | 4.7 | 1,852 | 512 of 1,000 labelled dev puzzles right |
+| 2,000 puzzles, undecided first | 6,276 s (105 min) | 4.0 | 1,728 | 512 of 1,000 (35 gained, 35 lost) |
+| 600 mock puzzles, undecided first | 6,284 s | 10.4 | 5,767 | objective 0.341 (0.535 / 0.215 / 0.344) |
+
+- Undecided first made no difference on the dev puzzles, so the small gain in our replay isn't confirmed.
+- 10.4 tries per puzzle score the same as 8 (0.341 and 0.341 to 0.351). More tries stop helping there, so a further gain has to come from
+  a better model or a better way to choose between its answers.

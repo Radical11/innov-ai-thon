@@ -1,0 +1,20 @@
+model ready after 86s
+round 1: 200/600 puzzles, 357s
+round 1: 400/600 puzzles, 386s
+round 1: 600/600 puzzles, 410s
+round 2: 227/454 puzzles, 482s
+round 2: 454/454 puzzles, 485s
+round 3: 227/454 puzzles, 471s
+round 3: 454/454 puzzles, 491s
+round 4: 227/454 puzzles, 472s
+round 4: 454/454 puzzles, 513s
+round 5: 146/146 puzzles, 144s
+round 6: 69/69 puzzles, 90s
+round 7: 69/69 puzzles, 97s
+round 8: 175/523 puzzles, 343s
+round 8: 350/523 puzzles, 377s
+round 8: 523/523 puzzles, 389s
+round 9: 252/503 puzzles, 504s
+round 9: 341/503 puzzles, 185s
+TIME LIMIT: stopping in round 9; 600/600 puzzles answered
+answered 582/600, 10.37 samples and 5767.4 tokens per puzzle, 6284s in total
