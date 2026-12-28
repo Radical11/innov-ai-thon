@@ -70,6 +70,13 @@ Puzzle credits: [udgamlabs/logic-puzzles](https://huggingface.co/datasets/udgaml
 swaps the long solutions for scheduling, coding and seating for the organisers' short ones (`train/short_solutions.py`). Two versions,
 **short400** and **short1200**, use 400 and 1,200 puzzles of each type. The files are in `data/train/round3/`.
 
+## Train (round 4): a tutor that thinks first
+
+**`train/kaggle_round4.ipynb`** on Kaggle, with this repo attached (about 8 hours on T4 x2). In round 2 the tutor answered directly and
+couldn't solve the toughest puzzles. Here Qwen3-8B first thinks for up to 4,096 tokens, then writes a short solution, and we train only on
+right write-ups (`train/thinking_teacher.py`). The 2,230 puzzles are in `data/train/round4/pool.jsonl`: ones nobody solved in round 2, plus new
+level 3 puzzles. Two versions, **taught_think** and **short_think**, add the same write-ups to round 2's **taught** and round 3's **short400**.
+
 Results: `report/training_rounds.md`. The best version so far is round 2 **taught**.
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
