@@ -92,6 +92,13 @@ class TimeLimit(unittest.TestCase):
         solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=350, chunk=2, min_batch=2)
         self.assertEqual(s.now, 300)
 
+    def test_undecided_puzzles_get_more_tries_before_agreeing_ones_are_double_checked(self):
+        s = FakeSampler({"a": ["1"] * 16, "b": ["1", "2"] * 8})
+        solve.vote_all(rows("a", "b"), s, clock=s.clock, limit=1e9)
+        asked = ["".join(qs) for qs, _, _ in s.calls]
+        self.assertEqual(asked[:4], ["ab", "b", "b", "b"])  # b reaches 8 tries first
+        self.assertIn("a", asked[4])                        # then a gets its third and fourth try
+
     def test_batches_are_even_so_a_tiny_one_cannot_distort_the_time_estimate(self):
         s = FakeSampler({q: ["1"] * 16 for q in "abcde"})
         solve.vote_all(rows(*"abcde"), s, clock=s.clock, limit=1e9, chunk=4)

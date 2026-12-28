@@ -5,9 +5,10 @@
 weights/base/ holds the model; weights/adapter/ (optional) holds a LoRA adapter.
 Writes predictions.csv, generations.jsonl and run_info.json to the output folder.
 
-Voting: ask twice about every puzzle, then twice more at a time where needed, up to 16 or until time runs
-out. A puzzle is done when its first 4 answers all agree or the leading answer can't be caught. The puzzle
-text is only ever passed to the model.
+Voting: ask twice about every puzzle. Puzzles whose answers disagree get up to 8 tries, two at a time. Then, if
+time is left, puzzles whose first 2 answers agreed are asked twice more, and undecided ones go on up to 16.
+A puzzle is done when 4 answers all agree or the leading answer can't be caught. The puzzle text is only ever
+passed to the model.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import json
 import math
 import os
 import platform
+import random
 import re
 import struct
 import time
@@ -27,6 +29,7 @@ from collections import Counter
 
 ROUND = 2                    # answers asked for per puzzle in each round
 AGREE = 4                    # this many matching answers, with none different, settle a puzzle
+FIRST_AGREE, FIRST_SAMPLES = 2, 8  # until undecided puzzles have 8 answers, 2 matching ones are enough to move on
 MAX_SAMPLES = 16             # most answers for one puzzle
 MAX_NEW_TOKENS = 1024        # competition limit for each answer
 TIME_LIMIT_S = 105 * 60      # no new batch may run past this (the competition limit is 120 minutes)
@@ -79,9 +82,9 @@ def pick_answer(answers):
     return next(a for a in answers if votes.get(vote_key(a)) == best)
 
 
-def is_settled(answers, max_samples=MAX_SAMPLES):
+def is_settled(answers, max_samples=MAX_SAMPLES, agree=AGREE):
     ranked = [n for _, n in count_votes(answers).most_common(2)] + [0, 0]
-    if ranked[0] == len(answers) >= AGREE:
+    if ranked[0] == len(answers) >= agree:
         return True
     return ranked[0] - ranked[1] > max_samples - len(answers)
 
@@ -89,9 +92,10 @@ def is_settled(answers, max_samples=MAX_SAMPLES):
 def vote_all(rows, sampler, clock=time.time, limit=TIME_LIMIT_S, chunk=CHUNK, min_batch=MIN_BATCH, save=None):
     """Returns ({id: answer}, {id: [(text, n_tokens), ...]}). `limit` is a time on `clock`."""
     gens, answers, slowest = {}, {}, 0.0  # slowest = seconds per puzzle in the slowest batch so far
-    for asked in range(0, MAX_SAMPLES, ROUND):
-        number = asked // ROUND + 1
-        todo = [r for r in rows if not is_settled([extract_answer(t) for t, _ in gens.get(r["id"], [])])]
+    steps = [(asked, FIRST_AGREE) for asked in range(0, FIRST_SAMPLES, ROUND)] + [(asked, AGREE) for asked in range(ROUND, MAX_SAMPLES, ROUND)]
+    for number, (asked, agree) in enumerate(steps, 1):
+        todo = [r for r in rows if len(gens.get(r["id"], [])) == asked
+                and not is_settled([extract_answer(t) for t, _ in gens.get(r["id"], [])], agree=agree)]
         size = math.ceil(len(todo) / max(1, math.ceil(len(todo) / chunk)))  # even batches, no tiny last one
         done = 0
         while done < len(todo):
@@ -235,7 +239,8 @@ def main():
         write_answers(args.output_dir, rows, answers, gens)
 
     try:
-        vote_all(rows, sampler, limit=started + TIME_LIMIT_S, save=save)
+        # mixed order, so if time runs out the missing tries are spread over all kinds of puzzle
+        vote_all(random.Random(SEED).sample(rows, len(rows)), sampler, limit=started + TIME_LIMIT_S, save=save)
     except Exception as e:  # a crash partway: keep the answers we have, and say so
         if not answers:
             raise
@@ -250,7 +255,7 @@ def main():
     info.update(n_puzzles=len(rows), n_answered=sum(map(bool, answers.values())),
                 mean_generated_tokens=round(tokens / max(1, len(rows)), 1),
                 mean_samples=round(sum(map(len, gens.values())) / max(1, len(rows)), 2),
-                settings={"round": ROUND, "agree": AGREE, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING},
+                settings={"round": ROUND, "agree": AGREE, "first_agree": FIRST_AGREE, "first_samples": FIRST_SAMPLES, "max_samples": MAX_SAMPLES, "max_new_tokens": MAX_NEW_TOKENS, "seed": SEED, **SAMPLING},
                 gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], python=platform.python_version(),
                 torch=torch.__version__, transformers=transformers.__version__, vllm=vllm.__version__,
                 wall_seconds=round(time.time() - started, 1))

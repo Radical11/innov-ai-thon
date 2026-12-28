@@ -96,9 +96,9 @@ If vLLM won't start, `kit/solve_original.py` takes the same arguments. It is slo
 
 ## How voting works
 
-Every puzzle is asked twice first, so they all have an answer early. Then undecided puzzles are asked twice more at a time, up
-to 16 tries or until time runs out. A puzzle is decided when its first 4 answers all agree, or when the leading answer can't
-be caught. The script compares only the model's own answers and never inspects the puzzle. It aims to start nothing that
+Every puzzle is asked twice first, so they all have an answer early. Puzzles whose answers disagree then get up to 8 tries, two at a
+time. If time is left, puzzles whose first 2 answers agreed are asked twice more, and undecided ones go on up to 16 tries. A puzzle
+is decided when 4 answers all agree, or when the leading answer can't be caught. The script compares only the model's own answers and never inspects the puzzle. It aims to start nothing that
 would run past 105 minutes, and it saves after every batch, so a crash keeps the answers so far.
 
 What we measured, and why it works this way: `report/baseline_and_voting.md`.

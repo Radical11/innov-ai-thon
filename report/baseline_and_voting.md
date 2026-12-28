@@ -63,3 +63,19 @@ plain vote over the same number of tries, with a 95% range from resampling the p
 
 The last four are compared with the fixed vote. The fix: the model often ends "Final Answer:", then "$$", then a boxed number. The
 answer line then reads "$$", and "$$" was winning votes. It is in `solve.py`. Weighting by length isn't, because the gain is unproven.
+
+## Undecided puzzles first (28 Dec)
+
+When time is short, tries are better spent on puzzles whose answers still disagree. We replayed the saved answers through the old and
+new `solve.py`, stopping both after the same number of tokens (up to 8 tries, average of 10 random orders, best trained version):
+
+| Tokens per puzzle | Old order | Undecided first | 95% range of the change |
+|---|---|---|---|
+| 1,400 | 0.261 | 0.264 | +0.002 to +0.004 |
+| 1,900 | 0.281 | 0.290 | +0.006 to +0.013 |
+| 2,600 | 0.307 | 0.314 | +0.002 to +0.011 |
+| 3,300 | 0.328 | 0.328 | -0.005 to +0.005 |
+| no limit | 0.339 | 0.339 | none |
+
+The other three models we replayed gained 0 to 0.009, apart from round 1 mixed at 1,900 and 2,600 tokens (-0.003 and -0.001, within chance).
+Capping tries at 896 or 768 tokens scored lower on all of them.
