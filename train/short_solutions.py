@@ -4,6 +4,8 @@
 
 Our best model (round 2 "taught") is cut off at 1,024 tokens in 56% to 83% of its tries on harder scheduling, coding and seating
 puzzles. The organisers' solutions to these types are step-by-step and mostly 120 to 400 tokens long. Rows of every other type stay as they are.
+
+Round 5 uses the same swap with other types (--types): those that gained most from the organisers' solutions in rounds 1 and 3.
 """
 from __future__ import annotations
 
@@ -27,10 +29,12 @@ MAX_CHARS = 2000                           # about 500 tokens for scheduling, th
 SEED = 9
 
 
-def swap(rows, kit, per_type, mock):
+def swap(rows, kit, per_type, mock, types=TYPES):
+    if set(types) - {r["family"] for r in kit}:
+        raise ValueError(f"no such type in the organisers' data: {set(types) - {r['family'] for r in kit}}")
     rng, banned = random.Random(SEED), {same_text(r["question"]) for r in mock}
-    out = [r for r in rows if r["family"] not in TYPES]
-    for family in TYPES:
+    out = [r for r in rows if r["family"] not in types]
+    for family in types:
         for level, share in LEVELS:
             found = {}
             for r in kit:
@@ -47,11 +51,12 @@ def main():
     ap.add_argument("--rows", required=True)
     ap.add_argument("--kit", default=os.path.join(ROOT, "data", "kit", "train.jsonl"))
     ap.add_argument("--per-type", type=int, required=True)
+    ap.add_argument("--types", nargs="+", default=TYPES)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     with (gzip.open if args.rows.endswith(".gz") else open)(args.rows, "rt", encoding="utf-8") as f:
         rows = [json.loads(line) for line in f]
-    out = swap(rows, read_jsonl(args.kit), args.per_type, read_jsonl(os.path.join(ROOT, "data", "mock", "mock_test.jsonl")))
+    out = swap(rows, read_jsonl(args.kit), args.per_type, read_jsonl(os.path.join(ROOT, "data", "mock", "mock_test.jsonl")), args.types)
     write_jsonl(args.out, out)
     print(f"{len(rows)} rows in, {len(out)} out")
 

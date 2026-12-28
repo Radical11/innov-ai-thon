@@ -27,6 +27,14 @@ class ShortSolutions(unittest.TestCase):
         self.assertEqual(Counter(r["family"] for r in after if r["family"] in ss.TYPES), {f: 20 for f in ss.TYPES})
         self.assertTrue(all("organisers' solution" in r["source"] for r in after if r["family"] in ss.TYPES))
 
+    def test_other_types_can_be_chosen_and_the_rest_stay(self):
+        before = [row("a", "coding"), row("b", "blood"), row("c", "seating")]
+        after = ss.swap(before, KIT, per_type=20, mock=[], types=("blood", "scheduling"))
+        self.assertEqual(Counter(r["family"] for r in after), {"coding": 1, "seating": 1, "blood": 20, "scheduling": 20})
+        self.assertNotIn("b", [r["id"] for r in after])
+        with self.assertRaises(ValueError):
+            ss.swap(before, KIT, per_type=20, mock=[], types=("bloood",))
+
     def test_leaves_out_mock_puzzles_repeats_and_long_solutions(self):
         kit = KIT + [row("long", "coding", 3, "x" * (ss.MAX_CHARS + 1) + "\nANSWER: 5"), {**KIT[0], "id": "copy"}]
         mock = [{"question": r["question"].upper()} for r in KIT if r["id"].endswith("7")]
