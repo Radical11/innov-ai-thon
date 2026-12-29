@@ -53,6 +53,9 @@ The notebooks and commands use the files saved in this repo. To train on newly m
 `think1.jsonl` into `logs/round4_tutor_tries.jsonl`, run the commands above, and gzip the result over `data/train/round5/train_three2000.jsonl.gz`. The number
 of rows will differ, so change the 12,927 check in `train/kaggle_final_weights.ipynb`.
 
+**Download the submitted weights:** [innov-ai-thon-weights-2 on Kaggle](https://www.kaggle.com/datasets/radical1/innov-ai-thon-weights-2),
+version 1, 3.4 GB. It is public, so no account access is needed from us.
+
 **To run the submitted weights:** the download is already a weights folder, so pass it to `solve.py` as `--weights-dir`. It must contain
 `base/model.safetensors` with SHA-256 `d7a03ab11f8d56df3d7b5e7051339f9033ec51a30e18d03dc8c9faa645a97a6f`, and no `adapter/` folder.
 
