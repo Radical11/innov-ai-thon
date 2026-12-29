@@ -22,3 +22,7 @@ run,seen,harder,unseen,objective,tokens_per_puzzle
 "round 4 taught_think, 600 puzzles, vote over 8 tries",0.530,0.185,0.374,0.336,4104
 "round 4 short_think, 600 puzzles, one try",0.352,0.138,0.210,0.216,395
 "round 4 short_think, 600 puzzles, vote over 8 tries",0.400,0.190,0.355,0.305,3160
+"round 5 four1200, 600 puzzles, one try",0.494,0.224,0.215,0.280,405
+"round 5 four1200, 600 puzzles, vote over 8 tries",0.555,0.285,0.350,0.378,3240
+"round 5 three2000, 600 puzzles, one try",0.496,0.239,0.230,0.293,450
+"round 5 three2000, 600 puzzles, vote over 8 tries",0.555,0.305,0.344,0.383,3600

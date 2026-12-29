@@ -2,18 +2,18 @@
  "gpus": [
   "Tesla T4"
  ],
- "wall_seconds": 7010,
- "gpu_hours": 1.947,
- "global_steps": 912,
+ "wall_seconds": 12487,
+ "gpu_hours": 3.469,
+ "global_steps": 1616,
  "weight_sha256": {
-  "base/model.safetensors": "0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da"
+  "base/model.safetensors": "d7a03ab11f8d56df3d7b5e7051339f9033ec51a30e18d03dc8c9faa645a97a6f"
  },
- "train_loss": 0.11087598324867717,
+ "train_loss": 0.10638765164531104,
  "n_params": 1720574976,
  "made_from": {
   "base_model": "Qwen/Qwen3-1.7B, revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
-  "training_file": "data/train/round2/train_taught.jsonl.gz (7,294 examples)",
-  "adapter_sha256": "a85541640e7ebbc8adf7b3e1a8ab8e5d4ecda0a57e2c045546165ff425e65523",
+  "training_file": "data/train/round5/train_three2000.jsonl.gz (12,927 examples)",
+  "adapter_sha256": "10420012e414e22cc58a597498c426c204fc1ca4b1afc48f8d5d1009db4a4385",
   "merged_with": "train/merge_adapter.py, saved as float16",
   "trained_with": "train/train_lora.py, which sets seed 0 before the adapter is created and then runs kit/train_sft.py (data shuffle seed 0, Trainer seed 42)"
  }

@@ -1,0 +1,30 @@
+{
+ "n_params": 1720574976,
+ "weight_sha256": {
+  "base/model.safetensors": "2697ada7f6b25361da2b399b6a16b61fe5b71c9f63570b605ece9b1af87a06e7"
+ },
+ "n_puzzles": 2000,
+ "n_answered": 1999,
+ "mean_generated_tokens": 2117.8,
+ "mean_samples": 7.19,
+ "settings": {
+  "round": 2,
+  "agree": 4,
+  "first_agree": 2,
+  "first_samples": 8,
+  "max_samples": 16,
+  "max_new_tokens": 1024,
+  "seed": 2027,
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20
+ },
+ "gpus": [
+  "Tesla T4"
+ ],
+ "python": "3.14.11",
+ "torch": "2.13.0+cu130",
+ "transformers": "5.19.0",
+ "vllm": "0.32.0",
+ "wall_seconds": 6307.1
+}

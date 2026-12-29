@@ -20,28 +20,35 @@ Our entry: a model with at most 2.0B parameters that solves logic and aptitude p
 
 ## The submitted weights, and how to rebuild them
 
-Our entry is Qwen3-1.7B with one LoRA adapter merged in (round 2 **taught**): 1,720,574,976 parameters, no separate adapter. We trained it
-on 7,294 short, correct solutions: the model's own, plus Qwen3-8B's for puzzles our model had no good solution to.
+Our entry is Qwen3-1.7B with one LoRA adapter merged in (round 5 **three2000**): 1,720,574,976 parameters, no separate adapter. We trained it
+on 12,927 short, correct solutions: 5,515 of the model's own, 1,412 by Qwen3-8B for puzzles our model had no good solution to, and 6,000 of
+the organisers' own for scheduling, direction and blood relations.
 
 | Step | How | Time |
 |---|---|---|
-| Rebuild only the weights, from the saved training file | `train/kaggle_final_weights.ipynb` | 1.9 hours of training on one T4 |
-| Rebuild everything, training file included | `train/kaggle_round2.ipynb`, then `train/merge_adapter.py` | 8.7 hours on two T4s |
+| Rebuild only the weights, from the saved training file | `train/kaggle_final_weights.ipynb` | 3.5 hours of training on one T4 |
+| Rebuild everything, training file included | `train/kaggle_round2.ipynb`, `train/kaggle_round4.ipynb`, then the commands below and `train/kaggle_final_weights.ipynb` | 8.7 + 7.0 hours on two T4s, then 3.5 on one |
 
 Settings, loss log, hardware, GPU hours and SHA-256 are in `logs/final/`. GPU training isn't exact to the last bit, so a rebuilt file can have
 a different hash.
 
-To check where the training file came from, no GPU needed: every try it was picked from is in `data/train/round2/tries/`, and this gives exactly
-the file we trained on. (Making the tries again gives a similar file, not the same one: the teacher stops after 120 minutes, wherever it is.)
+To check where the training file came from, no GPU needed: every try it was picked from is saved (`data/train/round2/tries/` and
+`logs/round4_tutor_tries.jsonl.gz`), and these steps lead to the file we trained on. (Making the tries again gives a similar file, not the
+same one: the teacher stops after a set time, wherever it is.) The middle step needs the `transformers` package and Qwen3-1.7B's tokenizer.
 
 ```
 gunzip -k data/train/round2/tries/*.gz
 cat data/train/pool.jsonl data/train/public.jsonl > pool2.jsonl
 python train/self_teach.py select --pool pool2.jsonl --samples data/train/round2/tries/samples*.jsonl --teacher data/train/round2/tries/teacher*.jsonl --out rebuilt/
+
+gunzip -k logs/round4_tutor_tries.jsonl.gz
+python train/thinking_teacher.py select --pool data/train/round4/pool.jsonl --samples logs/round4_tutor_tries.jsonl --tokenizer weights/base --rows rebuilt/train_taught.jsonl --out rebuilt/train_taught_think.jsonl
+
+python train/short_solutions.py --rows rebuilt/train_taught_think.jsonl --types scheduling direction blood --per-type 2000 --out rebuilt/train_three2000.jsonl
 ```
 
 **To run the submitted weights:** the download is already a weights folder, so pass it to `solve.py` as `--weights-dir`. It must contain
-`base/model.safetensors` with SHA-256 `0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da`, and no `adapter/` folder.
+`base/model.safetensors` with SHA-256 `d7a03ab11f8d56df3d7b5e7051339f9033ec51a30e18d03dc8c9faa645a97a6f`, and no `adapter/` folder.
 
 ## Data role: check every training file before sharing it
 
@@ -109,7 +116,8 @@ the files are in `data/train/round4/`.
 solutions helped direction and blood relations in round 1 and scheduling in round 3, so round 4's **taught_think** file gets many more of them
 (`train/short_solutions.py --types`). Two versions, **four1200** and **three2000**; the files are in `data/train/round5/`.
 
-Round 5 has not finished and is not part of our entry. Results of rounds 1 to 4: `report/training_rounds.md`. We submit round 2 **taught**.
+**three2000** is our entry: it got 609 of 1,000 labelled practice puzzles right, against 512 for round 2 **taught**. Results of all rounds:
+`report/training_rounds.md`.
 
 ## Side tests
 
@@ -117,7 +125,7 @@ None of these are in our entry.
 
 - A model that loops its layers: `report/looped_model_ouro.md`
 - Letting the model judge its own tries, or finish the ones that ran out of space: `report/judging_test.md`
-- Voting across three of our versions, or averaging them: neither clearly beat round 2 **taught** on 1,000 practice puzzles. Results are in
+- Voting across three earlier versions, or averaging them: neither clearly beat round 2 **taught** on 1,000 practice puzzles. Results are in
   `report/training_rounds.md`, the replay is `eval/mix_versions.py`, and the code is on the branch `vote-across-versions`
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
@@ -168,7 +176,7 @@ What we measured, and why it works this way: `report/baseline_and_voting.md`.
 
 - Organisers' starter kit (training and dev puzzles)
 - Qwen3-1.7B, Apache-2.0
-- Qwen3-8B-AWQ, Apache-2.0: teacher in rounds 2 and 4, not in our entry
+- Qwen3-8B-AWQ, Apache-2.0: teacher in rounds 2 and 4. It wrote some of the training solutions and is never used at test time
 - udgamlabs/logic-puzzles and nvidia/Nemotron-RL-ReasoningGym-v1, CC BY 4.0: training puzzles from round 2 on
 - Ouro-1.4B-Thinking, Apache-2.0: side test only, not in our entry (`report/looped_model_ouro.md`)
 - Mock test, never trained on: 200 kit dev puzzles, 200 from `eval/test_only_puzzles.py` and 200 from `eval/harder_puzzles.py`

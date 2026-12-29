@@ -1,4 +1,7 @@
-# Training rounds 1 to 4 (27 to 29 Dec 2026)
+# Training rounds 1 to 5 (27 to 29 Dec 2026)
+
+**Our entry is round 5's three2000** (last section). The sections before it were written as each round finished, so "best version" there
+means round 2 taught.
 
 Rounds 1 and 2 made four LoRA adapters for Qwen3-1.7B, each tested with 8 tries on all 600 mock puzzles. Every answer is in `logs/mock600_round*.gz`, and
 settings, loss logs, GPU hours and weight SHA-256s are in `logs/round*_*/`. Votes are scored with the current `solve.py`.
@@ -125,3 +128,44 @@ practice puzzles. We fixed the rule first: switch only if the 95% range of the g
 test; on the other 800, round 2 taught gets 406, taking turns 415 (+11 per 1,000, -16 to +38) and averaging 421 (+19, -10 to +48), so
 both ranges still include 0. These puzzles cover only the eight seen types. Taking turns uses a third
 fewer tokens because generating with adapters is slower, so fewer tries fit in the time. The code is on the branch `vote-across-versions`.
+
+## Round 5: more of the organisers' solutions, where they help (29 Dec)
+
+The organisers' short solutions had helped direction and blood relations in round 1 and scheduling in round 3. So we took round 4's
+taught_think file and swapped its solutions for these types for many more of the organisers' (four1200 also swaps coding).
+
+| Version | Training examples | Seen | Harder | Unseen | One try | Vote over 8 | Tokens per try | Cut off (seen / harder / unseen) |
+|---|---|---|---|---|---|---|---|---|
+| Round 2 taught | 7,294 | 0.422 | 0.115 | 0.205 | 0.214 | 0.341 | 532 | 10% / 29% / 27% |
+| four1200 (1,200 of each of four types) | 11,512 | 0.494 | 0.224 | 0.215 | 0.280 | 0.378 | 405 | 3% / 8% / 26% |
+| **three2000** (2,000 of each of three types) | 12,927 | 0.496 | 0.239 | 0.230 | **0.293** | **0.383** | 450 | 6% / 18% / 25% |
+
+three2000's vote scores 0.555 / 0.305 / 0.344. Changes with a 95% range, on the mock test:
+
+| Compared | One try | Vote over 8 |
+|---|---|---|
+| three2000 against round 2 taught | +0.079 (+0.060 to +0.099) | +0.042 (+0.003 to +0.081) |
+| four1200 against round 2 taught | +0.065 (+0.046 to +0.085) | +0.037 (-0.003 to +0.075) |
+| three2000 against untouched | +0.117 (+0.097 to +0.138) | +0.105 (+0.063 to +0.148) |
+
+The deciding test was fixed before we saw any result: the full `solve.py` on 2,000 puzzles, 1,000 of them the labelled practice puzzles, on
+one Kaggle T4. Switch only if the 95% range of the gain is above 0 and the run takes under 110 minutes.
+
+| Version | Right out of 1,000 | Change against round 2 taught | Tries per puzzle | Tokens per puzzle | Minutes |
+|---|---|---|---|---|---|
+| Round 2 taught | 512 | | 4.0 | 1,728 | 105 |
+| four1200 | 606 | +94 (+63 to +126) | 7.2 | 2,118 | 105 |
+| **three2000** | **609** | **+97 (+64 to +131)** | 5.4 | 1,941 | 105 |
+
+- Both pass. They are a tie; we submit three2000 because it is slightly ahead on both tests.
+- Leaving out the 200 practice puzzles that are also in our mock test, three2000 gets 503 of 800 and round 2 taught 406.
+- The gain comes from two types. Of 125 practice puzzles each, direction went from 49 to 102 right and blood relations from 52 to 101. The
+  other six types together went from 411 to 406, so they did not change.
+- On harder puzzles, direction rose from 12% to 80% (vote over 8). Harder coding is still 0%.
+- New types show no clear change: vote 0.344 for both, one try +0.026 (+0.001 to +0.052).
+- With 1,728 tokens per puzzle, what round 2 taught used in the full run, three2000's replayed vote scores 0.361 and round 2 taught's 0.280. At its own 1,941 tokens it scores 0.368.
+- When all 8 tries agree, 87.5% are right (104 puzzles), against 95% of 40 puzzles for round 2 taught: it agrees far more often, a little less
+  reliably.
+- Not memorised: no practice or mock test puzzle is in the training file, not even with other names.
+
+**Decision:** three2000 is our entry. Logs: `logs/round5_*/` and `logs/final/`; answers: `logs/mock600_round5_*`.

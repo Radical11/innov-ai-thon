@@ -103,3 +103,9 @@ The same model with "undecided first", run on a teammate's Kaggle account. Its m
 - Undecided first made no difference on the dev puzzles, so the small gain in our replay isn't confirmed.
 - 10.4 tries per puzzle score the same as 8 (0.341 and 0.341 to 0.351). More tries stop helping there, so a further gain has to come from
   a better model or a better way to choose between its answers.
+
+## The full-size run of our entry (29 Dec)
+
+Round 5's **three2000**, merged, on the same 2,000 puzzles: 6,283 s (105 min), 5.4 tries and 1,941 tokens per puzzle, 1,995 answered, 609 of the
+1,000 labelled practice puzzles right. Its solutions are shorter (450 tokens a try against 532), so more tries fit in the same time. Files:
+`logs/round5_three2000/`. It replaced round 2 taught as our entry; see `report/training_rounds.md`.

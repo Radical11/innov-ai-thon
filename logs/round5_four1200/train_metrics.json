@@ -1,0 +1,16 @@
+{
+ "model": "/tmp/weights/base",
+ "n": 11512,
+ "epochs": 2.0,
+ "seconds": 10690.392815589905,
+ "train_loss": 0.1155437659058306,
+ "tokens_per_s": 824.3781264190801,
+ "seq_stats": {
+  "mean": 382.77128214037526,
+  "max": 1075,
+  "truncated": 0,
+  "total_tokens": 4406463
+ },
+ "gpu": "Tesla T4",
+ "dtype": "torch.float16"
+}
