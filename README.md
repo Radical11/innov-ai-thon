@@ -31,6 +31,18 @@ on 7,294 short, correct solutions: the model's own, plus Qwen3-8B's for puzzles 
 Settings, loss log, hardware, GPU hours and SHA-256 are in `logs/final/`. GPU training isn't exact to the last bit, so a rebuilt file can have
 a different hash.
 
+To check where the training file came from, no GPU needed: every try it was picked from is in `data/train/round2/tries/`, and this gives exactly
+the file we trained on. (Making the tries again gives a similar file, not the same one: the teacher stops after 120 minutes, wherever it is.)
+
+```
+gunzip -k data/train/round2/tries/*.gz
+cat data/train/pool.jsonl data/train/public.jsonl > pool2.jsonl
+python train/self_teach.py select --pool pool2.jsonl --samples data/train/round2/tries/samples*.jsonl --teacher data/train/round2/tries/teacher*.jsonl --out rebuilt/
+```
+
+**To run the submitted weights:** the download is already a weights folder, so pass it to `solve.py` as `--weights-dir`. It must contain
+`base/model.safetensors` with SHA-256 `0b384cec8a822e4d6083fa280652cbf839dd125e19acc62ccefa9c3a500a07da`, and no `adapter/` folder.
+
 ## Data role: check every training file before sharing it
 
 ```
@@ -55,11 +67,11 @@ Runs from before 27 December, 3 PM have no harder score, so compare their seen a
 puzzles, then does the real run (4.7 hours on T4 x2). The steps:
 
 1. `train/new_puzzles.py`: 11 puzzle types that aren't in the organisers' data (truth-tellers, rankings, syllogisms and so on).
-   Each puzzle has exactly one right answer, checked by trying every possibility.
+   Each puzzle has exactly one right answer, worked out by code or by trying every possibility.
 2. `train/self_teach.py pool`: 180 puzzles from each organisers' type and 130 from each new one, saved in `data/train/pool.jsonl`.
 3. `train/self_teach.py sample` and `select`: the untouched model tries each puzzle up to 12 times, and we keep its 2 shortest
    right solutions. Right answers that look like luck are dropped. The files we trained on are in `data/train/round1/`.
-4. `train/train_lora.py`: the organisers' training script with a fixed seed.
+4. `train/train_lora.py`: the organisers' training script with fixed seeds: 0 for the adapter's start and the data order, 42 for the batches.
 5. `eval/quick_test.py`: 8 tries on every mock puzzle. Compare the "one try" numbers; votes are noisier.
 
 ## Train (round 2): a bigger teacher fills the gaps
@@ -79,24 +91,25 @@ Puzzle credits: [udgamlabs/logic-puzzles](https://huggingface.co/datasets/udgaml
 
 ## Train (round 3): shorter solutions where the model runs out of space
 
-**`train/kaggle_round3.ipynb`** on Kaggle, with this repo attached (about 5 hours on T4 x2). It starts from round 2's best training file and
+**`train/kaggle_round3.ipynb`** on Kaggle, with this repo attached (4.5 hours on T4 x2). It starts from round 2's best training file and
 swaps the long solutions for scheduling, coding and seating for the organisers' short ones (`train/short_solutions.py`). Two versions,
 **short400** and **short1200**, use 400 and 1,200 puzzles of each type. The files are in `data/train/round3/`.
 
 ## Train (round 4): a tutor that thinks first
 
-**`train/kaggle_round4.ipynb`** on Kaggle, with this repo attached (about 8 hours on T4 x2). In round 2 the tutor answered directly and
+**`train/kaggle_round4.ipynb`** on Kaggle, with this repo attached (7.0 hours on T4 x2). In round 2 the tutor answered directly and
 couldn't solve the toughest puzzles. Here Qwen3-8B first thinks for up to 4,096 tokens, then writes a short solution, and we train only on
 right write-ups (`train/thinking_teacher.py`). The 2,230 puzzles are in `data/train/round4/pool.jsonl`: ones nobody solved in round 2, plus new
-level 3 puzzles. Two versions, **taught_think** and **short_think**, add the same write-ups to round 2's **taught** and round 3's **short400**.
+level 3 puzzles. Two versions, **taught_think** and **short_think**, add the same write-ups to round 2's **taught** and round 3's **short400**;
+the files are in `data/train/round4/`.
 
 ## Train (round 5): more of the organisers' solutions, where they help
 
 **`train/kaggle_round5.ipynb`** on Kaggle, with this repo and `timing.jsonl` (see below) attached (about 7 hours on T4 x2). The organisers' short
-solutions helped scheduling, direction and blood relations in rounds 1 and 3, so round 4's **taught_think** file gets many more of them
+solutions helped direction and blood relations in round 1 and scheduling in round 3, so round 4's **taught_think** file gets many more of them
 (`train/short_solutions.py --types`). Two versions, **four1200** and **three2000**; the files are in `data/train/round5/`.
 
-Results: `report/training_rounds.md`. The best version so far is round 2 **taught**.
+Round 5 has not finished and is not part of our entry. Results of rounds 1 to 4: `report/training_rounds.md`. We submit round 2 **taught**.
 
 ## Side tests
 
@@ -126,7 +139,7 @@ python eval/score.py out/ --name "untouched Qwen3-1.7B"
 A trained LoRA adapter goes in `weights/adapter/`. `score.py` adds a row to `report/results.csv` and saves every wrong
 answer, with the model's working, to `out/wrong.jsonl`.
 
-To time a full-size run of 2,000 puzzles (it must stay under 120 minutes; we aim for 90):
+To time a full-size run of 2,000 puzzles (it must stay under 120 minutes; `solve.py` stops itself at 105):
 
 ```
 cat data/kit/dev.jsonl data/kit/dev_unlabeled.jsonl > timing.jsonl
@@ -158,6 +171,7 @@ What we measured, and why it works this way: `report/baseline_and_voting.md`.
 - Qwen3-8B-AWQ, Apache-2.0: teacher in rounds 2 and 4, not in our entry
 - udgamlabs/logic-puzzles and nvidia/Nemotron-RL-ReasoningGym-v1, CC BY 4.0: training puzzles from round 2 on
 - Ouro-1.4B-Thinking, Apache-2.0: side test only, not in our entry (`report/looped_model_ouro.md`)
-- Mock test: 200 kit dev puzzles plus 200 from our own generators in `eval/test_only_puzzles.py`
+- Mock test, never trained on: 200 kit dev puzzles, 200 from `eval/test_only_puzzles.py` and 200 from `eval/harder_puzzles.py`
 
-The code in `eval/`, `tests/` and `solve.py` was written with Claude Code.
+The code outside `kit/`, including the puzzle generators in `train/`, was written with Claude Code (Claude Opus 5.6). No solution in the
+training data was written by Claude.

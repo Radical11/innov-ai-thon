@@ -25,7 +25,7 @@ class LLM:
     def __init__(self, model, *, dtype="auto", seed=0, gpu_memory_utilization=0.92, max_model_len=None,
                  enable_lora=False, max_lora_rank=16):
         assert os.path.isfile(os.path.join(model, "config.json"))
-        self.lora, self.calls = enable_lora, 0
+        self.lora, self.calls, self.max_model_len = enable_lora, 0, max_model_len
 
     def get_tokenizer(self):
         return Tokenizer()
@@ -35,6 +35,8 @@ class LLM:
         if self.calls > int(os.environ.get("FAKE_CRASH_AFTER", "999")):
             raise RuntimeError("fake GPU crash")
         assert bool(lora_request) == self.lora
+        if any(len(p["prompt_token_ids"]) >= self.max_model_len for p in prompts):
+            raise ValueError("The decoder prompt is longer than the maximum model length")
         out = []
         for p in prompts:
             question = "".join(map(chr, p["prompt_token_ids"]))

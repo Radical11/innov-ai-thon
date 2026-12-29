@@ -1,11 +1,11 @@
 """Score the side test in eval/try_judging.py: how well each signal tells right tries from wrong ones, and what it does to the vote."""
-import sys,json,math,random
+import sys,gzip,json,math,random
 from collections import defaultdict
 sys.path[:0]=['.','kit','eval']
 import solve
 from build_mock_test import read_jsonl
 from evaluate import normalize_answer as N, objective_from_splits as OBJ
-rows=read_jsonl("data/mock/mock_test.jsonl"); R=json.load(open(sys.argv[1],encoding="utf-8")); g=defaultdict(list)
+rows=read_jsonl("data/mock/mock_test.jsonl"); R=json.load((gzip.open if sys.argv[1].endswith(".gz") else open)(sys.argv[1],"rt",encoding="utf-8")); g=defaultdict(list)
 for x in R: g[x["id"]].append(x)
 rows=[r for r in rows if r["id"] in g]
 right=lambda r,a: bool(a) and N(a,r["answer_type"])==N(r["answer"],r["answer_type"])

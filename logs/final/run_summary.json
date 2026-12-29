@@ -14,6 +14,7 @@
   "base_model": "Qwen/Qwen3-1.7B, revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
   "training_file": "data/train/round2/train_taught.jsonl.gz (7,294 examples)",
   "adapter_sha256": "a85541640e7ebbc8adf7b3e1a8ab8e5d4ecda0a57e2c045546165ff425e65523",
-  "merged_with": "train/merge_adapter.py, saved as float16"
+  "merged_with": "train/merge_adapter.py, saved as float16",
+  "trained_with": "train/train_lora.py, which sets seed 0 before the adapter is created and then runs kit/train_sft.py (data shuffle seed 0, Trainer seed 42)"
  }
 }

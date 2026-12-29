@@ -89,6 +89,21 @@ def is_settled(answers, max_samples=MAX_SAMPLES, agree=AGREE):
     return ranked[0] - ranked[1] > max_samples - len(answers)
 
 
+def ask(sampler, questions, n, seed):
+    """Like sampler.sample, but if one puzzle can't be run (say, too long for the model), only that one goes unanswered."""
+    try:
+        return sampler.sample(questions, n, seed)
+    except Exception as e:
+        if len(questions) == 1:
+            print(f"skipped a puzzle: {e!r}"[:300], flush=True)
+            return [[]]
+        half = len(questions) // 2
+        replies = ask(sampler, questions[:half], n, seed) + ask(sampler, questions[half:], n, seed)
+        if not any(replies):  # nothing works any more, so the model itself is broken
+            raise
+        return replies
+
+
 def vote_all(rows, sampler, clock=time.time, limit=TIME_LIMIT_S, chunk=CHUNK, min_batch=MIN_BATCH, save=None):
     """Returns ({id: answer}, {id: [(text, n_tokens), ...]}). `limit` is a time on `clock`."""
     gens, answers, slowest = {}, {}, 0.0  # slowest = seconds per puzzle in the slowest batch so far
@@ -105,7 +120,7 @@ def vote_all(rows, sampler, clock=time.time, limit=TIME_LIMIT_S, chunk=CHUNK, mi
                 print(f"TIME LIMIT: stopping in round {number}; {len(answers)}/{len(rows)} puzzles answered", flush=True)
                 return answers, gens
             batch = batch[:fits]
-            for r, replies in zip(batch, sampler.sample([r["question"] for r in batch], ROUND, SEED + asked)):
+            for r, replies in zip(batch, ask(sampler, [str(r.get("question") or "") for r in batch], ROUND, SEED + asked)):
                 gens.setdefault(r["id"], []).extend(replies)
                 answers[r["id"]] = pick_answer([extract_answer(t) for t, _ in gens[r["id"]]])
             done += len(batch)

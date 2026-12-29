@@ -126,10 +126,10 @@ class Outputs(unittest.TestCase):
                     raise RuntimeError("CUDA died")
                 return super().sample(questions, n, seed)
 
-        s, saved = Crashing({q: ["1"] * 16 for q in "ab"}), []
+        s, saved = Crashing({q: ["1"] * 16 for q in "abcd"}), []
         with self.assertRaises(RuntimeError):
-            solve.vote_all(rows("a", "b"), s, clock=s.clock, limit=1e9, chunk=1, save=lambda a, g: saved.append(dict(a)))
-        self.assertEqual(saved, [{"id-a": "1"}])
+            solve.vote_all(rows(*"abcd"), s, clock=s.clock, limit=1e9, chunk=2, save=lambda a, g: saved.append(dict(a)))
+        self.assertEqual(saved, [{"id-a": "1", "id-b": "1"}])
 
 
 def fake_weights(path, tensors, config=None):

@@ -1,6 +1,6 @@
-# Training rounds 1 and 2 (27 and 28 Dec 2026)
+# Training rounds 1 to 4 (27 to 29 Dec 2026)
 
-Four LoRA adapters for Qwen3-1.7B, each tested with 8 tries on all 600 mock puzzles. Every answer is in `logs/mock600_round*.gz`, and
+Rounds 1 and 2 made four LoRA adapters for Qwen3-1.7B, each tested with 8 tries on all 600 mock puzzles. Every answer is in `logs/mock600_round*.gz`, and
 settings, loss logs, GPU hours and weight SHA-256s are in `logs/round*_*/`. Votes are scored with the current `solve.py`.
 
 | Version | Training examples | Seen | Harder | Unseen | Objective, one try | Objective, vote over 8 | Tokens per try |
@@ -27,7 +27,11 @@ Change in objective, with a 95% range from resampling the puzzles 1,000 times.
 
 - The teacher is the only added part with a clear effect on the vote.
 - The organisers' short solutions cut tokens by 25% and almost end cut-off answers on seen and harder puzzles (2%), but the vote gains nothing.
-- We picked the best of four on this same mock test, so its true score is probably a little lower than 0.341.
+- By section (vote over 8), the teacher adds +0.090 on seen (+0.035 to +0.155), +0.070 on harder (+0.010 to +0.135) and +0.010 on unseen
+  puzzles (-0.045 to +0.065). So its gain on new types is not shown.
+- A full run on one T4 allows about 1,700 tokens per puzzle. Replayed at that budget, the best version scores 0.280 (merged: 0.284) and the
+  untouched model 0.231.
+- We picked the best of eight versions (rounds 1 to 4) on this same mock test, so its true score is probably a little lower than 0.341.
 
 ## More tries still help the best version
 
@@ -74,7 +78,7 @@ Round 2 taught's data, with its solutions for these three types swapped for the 
 
 ## Round 4: a tutor that thinks first (28 Dec)
 
-Qwen3-8B thought for up to 4,096 tokens about puzzles that nobody solved in round 2, then wrote a short solution. In 225 minutes on two
+Qwen3-8B thought for up to 4,096 tokens about puzzles that nobody solved in round 2, then wrote a short solution. In 194 minutes on two
 GPUs it tried 576 of the 2,230 puzzles. We kept only right write-ups, 256 for taught_think and 254 for short_think.
 
 | Version | Training examples | Seen | Harder | Unseen | One try | Vote over 8 | Tokens per try |
@@ -85,7 +89,8 @@ GPUs it tried 576 of the 2,230 puzzles. We kept only right write-ups, 256 for ta
 
 - taught_think is a tie: one try +0.013 (-0.002 to +0.028), vote -0.004 (-0.039 to +0.031). With 1,700 tokens per puzzle, about what a T4
   manages for 2,000 puzzles, it scores 0.284 and round 2 taught 0.283 to 0.288.
-- Thinking did help the tutor: it solved 21 of 45 scheduling and 45 of 55 seating puzzles that nobody had solved before. But it is slow,
+- Thinking did help the tutor: it solved 21 of 45 scheduling and 45 of 55 seating puzzles. Many were new, but it also solved 7 of 18 and 13 of 16
+  that everyone had failed in round 2. But it is slow,
   so the new write-ups are only 3% of the training examples.
 
 **Decision:** round 2 taught stays our best version.
@@ -116,5 +121,7 @@ practice puzzles. We fixed the rule first: switch only if the 95% range of the g
 | Three versions take turns voting | 507 | -5 (-28 to +18) | 1,173 | 104 |
 | The three adapters averaged into one model | 523 | +11 (-15 to +37) | 1,742 | 105 |
 
-**Decision:** neither passes, so we keep round 2 taught. The gain in the replay did not hold up on other puzzles. Taking turns uses a third
+**Decision:** neither passes, so we keep round 2 taught. The gain in the replay is not confirmed. 200 of these puzzles are also in our mock
+test; on the other 800, round 2 taught gets 406, taking turns 415 (+11 per 1,000, -16 to +38) and averaging 421 (+19, -10 to +48), so
+both ranges still include 0. These puzzles cover only the eight seen types. Taking turns uses a third
 fewer tokens because generating with adapters is slower, so fewer tries fit in the time. The code is on the branch `vote-across-versions`.
