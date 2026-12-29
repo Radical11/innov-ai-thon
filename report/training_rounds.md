@@ -104,3 +104,17 @@ the saved tries, with an equal number of tries in every row (24 random draws; `e
 
 The three-way mix looks a little better, but it is the best of eight mixes tried on the same 600 puzzles, so part of the gain is luck.
 It needs a check on puzzles we haven't used for choosing.
+
+### The check (29 Dec)
+
+Two ways of combining the three versions, each run with the full `solve.py` on 2,000 puzzles on one Kaggle T4, 1,000 of them the labelled
+practice puzzles. We fixed the rule first: switch only if the 95% range of the gain is above 0 and the run takes under 110 minutes.
+
+| What runs | Right out of 1,000 | Change against round 2 taught | Tokens per puzzle | Minutes |
+|---|---|---|---|---|
+| Round 2 taught, merged | 512 | | 1,728 | 105 |
+| Three versions take turns voting | 507 | -5 (-28 to +18) | 1,173 | 104 |
+| The three adapters averaged into one model | 523 | +11 (-15 to +37) | 1,742 | 105 |
+
+**Decision:** neither passes, so we keep round 2 taught. The gain in the replay did not hold up on other puzzles. Taking turns uses a third
+fewer tokens because generating with adapters is slower, so fewer tries fit in the time. The code is on the branch `vote-across-versions`.

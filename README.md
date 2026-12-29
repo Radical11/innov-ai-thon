@@ -104,7 +104,8 @@ None of these are in our entry.
 
 - A model that loops its layers: `report/looped_model_ouro.md`
 - Letting the model judge its own tries, or finish the ones that ran out of space: `report/judging_test.md`
-- Voting across several of our versions: `eval/mix_versions.py`, results in `report/training_rounds.md`
+- Voting across three of our versions, or averaging them: neither clearly beat round 2 **taught** on 1,000 practice puzzles. Results are in
+  `report/training_rounds.md`, the replay is `eval/mix_versions.py`, and the code is on the branch `vote-across-versions`
 
 ## Run and score a model (Linux with an NVIDIA GPU, such as Kaggle)
 
