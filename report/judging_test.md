@@ -1,6 +1,6 @@
 # Side test: can the model pick its own best answer? (28 Dec 2026)
 
-The best version's 8 tries contain the right answer more often than the vote finds it: always picking a right try would score 0.552
+The 8 tries of round 2 taught, our best version at the time, contain the right answer more often than the vote finds it: always picking a right try would score 0.552
 on the mock test, against 0.341 to 0.351 for the vote. We tried two ways to close that gap without more training, on the 4,800 saved tries.
 
 **1. Judging.** The model reads the puzzle and one of its tries, and we compare how likely it is to say "Yes, correct" with "No". We also

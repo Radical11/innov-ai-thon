@@ -21,8 +21,9 @@ Our entry: a model with at most 2.0B parameters that solves logic and aptitude p
 ## The submitted weights, and how to rebuild them
 
 Our entry is Qwen3-1.7B with one LoRA adapter merged in (round 5 **three2000**): 1,720,574,976 parameters, no separate adapter. We trained it
-on 12,927 short, correct solutions: 5,515 of the model's own, 1,412 by Qwen3-8B for puzzles our model had no good solution to, and 6,000 of
-the organisers' own for scheduling, direction and blood relations.
+on 12,927 short, correct solutions: 5,515 of the model's own, 1,412 by Qwen3-8B, and 6,000 of the
+organisers' own for scheduling, direction and blood relations. Qwen3-8B's are for puzzles our model had no good solution to, plus 113 new level 3
+puzzles from round 4 (182 were written after thinking first, in round 4).
 
 | Step | How | Time |
 |---|---|---|
@@ -46,6 +47,11 @@ python train/thinking_teacher.py select --pool data/train/round4/pool.jsonl --sa
 
 python train/short_solutions.py --rows rebuilt/train_taught_think.jsonl --types scheduling direction blood --per-type 2000 --out rebuilt/train_three2000.jsonl
 ```
+
+The notebooks and commands use the files saved in this repo. To train on newly made tries instead: put round 2's `samples*.jsonl` and
+`teacher*.jsonl` in `data/train/round2/tries/` and its `train_taught.jsonl`, gzipped, in `data/train/round2/`, then run round 4. Join its `think0.jsonl` and
+`think1.jsonl` into `logs/round4_tutor_tries.jsonl`, run the commands above, and gzip the result over `data/train/round5/train_three2000.jsonl.gz`. The number
+of rows will differ, so change the 12,927 check in `train/kaggle_final_weights.ipynb`.
 
 **To run the submitted weights:** the download is already a weights folder, so pass it to `solve.py` as `--weights-dir`. It must contain
 `base/model.safetensors` with SHA-256 `d7a03ab11f8d56df3d7b5e7051339f9033ec51a30e18d03dc8c9faa645a97a6f`, and no `adapter/` folder.
@@ -71,7 +77,7 @@ Runs from before 27 December, 3 PM have no harder score, so compare their seen a
 ## Train (round 1): the model learns from its own correct solutions
 
 **Easiest: `train/kaggle_round1.ipynb`** on Kaggle, set up like the test notebook below. It rehearses the whole chain on 24
-puzzles, then does the real run (4.7 hours on T4 x2). The steps:
+puzzles, then does the real run (4.6 hours on T4 x2). The steps:
 
 1. `train/new_puzzles.py`: 11 puzzle types that aren't in the organisers' data (truth-tellers, rankings, syllogisms and so on).
    Each puzzle has exactly one right answer, worked out by code or by trying every possibility.

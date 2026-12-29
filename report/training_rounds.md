@@ -146,6 +146,7 @@ three2000's vote scores 0.555 / 0.305 / 0.344. Changes with a 95% range, on the 
 |---|---|---|
 | three2000 against round 2 taught | +0.079 (+0.060 to +0.099) | +0.042 (+0.003 to +0.081) |
 | four1200 against round 2 taught | +0.065 (+0.046 to +0.085) | +0.037 (-0.003 to +0.075) |
+| three2000 against round 4 taught_think, which differs only in the swapped solutions | +0.066 | +0.047 (+0.007 to +0.089) |
 | three2000 against untouched | +0.117 (+0.097 to +0.138) | +0.105 (+0.063 to +0.148) |
 
 The deciding test was fixed before we saw any result: the full `solve.py` on 2,000 puzzles, 1,000 of them the labelled practice puzzles, on
@@ -166,6 +167,9 @@ one Kaggle T4. Switch only if the 95% range of the gain is above 0 and the run t
 - With 1,728 tokens per puzzle, what round 2 taught used in the full run, three2000's replayed vote scores 0.361 and round 2 taught's 0.280. At its own 1,941 tokens it scores 0.368.
 - When all 8 tries agree, 87.5% are right (104 puzzles), against 95% of 40 puzzles for round 2 taught: it agrees far more often, a little less
   reliably.
-- Not memorised: no practice or mock test puzzle is in the training file, not even with other names.
+- Mostly not memorised: no practice or mock test puzzle is in the training file word for word. But blood relations has few possible puzzles:
+  38 of its 125 practice puzzles and 7 of its 50 seen mock ones have a training puzzle with the same facts under other names, and 2 direction
+  puzzles are a training walk started in another direction. Without those 40 practice puzzles the gain stays: 575 of 960 right against 490, or
+  +89 per 1,000 (+56 to +122). Without the 7 mock ones, three2000's vote still scores 0.382 and round 2 taught's 0.340.
 
 **Decision:** three2000 is our entry. Logs: `logs/round5_*/` and `logs/final/`; answers: `logs/mock600_round5_*`.
